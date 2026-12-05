@@ -291,7 +291,7 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
   <div class="hero-in">
     <div class="kicker">高知競馬 一発逆転ファイナルレース</div>
     <h1>出馬表を読み込んで、<span class="em">3連単の買い目</span>を出す</h1>
-    <p>AIの確率に、オッズ（市場）と占い（風水・タロットほか）を好きな割合で混ぜて、買い目を3つの型で出します。自分用の遊びの予想です。馬券は余裕資金で。</p>
+    <p>本気モードはオッズ（市場）を土台に学習した実力で1着の確率を出し、お遊びモードはそこへ占い（風水・タロットほか）を好きな割合で混ぜます。その確率から買い目を出します。自分用の遊びの予想です。馬券は余裕資金で。</p>
   </div>
 </header>
 
@@ -365,7 +365,7 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
         <p class="small" style="margin:0 0 var(--s2)">1着の確率は<b>オッズ（市場）を土台</b>に、過去のレースから学んだ「実力」（近5走のタイム差・着順・人気・クラス・先行力・騎手ほか）を、好みで上乗せできます。答え合わせでは上乗せしてもオッズとほぼ同じ精度だったので、既定は0%です。占いは確率に混ぜず、馬ごとの見立てに並べるだけです。</p>
         <div class="axes">
           <div class="ax kin"><label for="sSkill">実力の上乗せ（0%＝オッズどおり）</label><span class="pct num" id="pSkill">0%</span>
-            <input type="range" id="sSkill" min="0" max="200" step="25" value="0"></div>
+            <input type="range" id="sSkill" min="0" max="100" step="25" value="0"></div>
         </div>
         <details class="more" id="btBox">
           <summary>このエンジンの成績（過去のレースで答え合わせ）</summary>
@@ -1231,7 +1231,7 @@ function detailHtml(h, ctx, edgeTxt){
     ${h._form? pastHtml(h) : ""}
     <div class="fbox"><div class="t">3つの軸の点と1着の見込み</div><div class="v">
       <span style="color:var(--kin)">実力 ${h.fund.toFixed(0)}点</span> ／ <span style="color:var(--mkt)">市場 ${h.mkt.toFixed(0)}点</span> ／ <span style="color:var(--occ)">占い ${h.occ.toFixed(0)}点</span>
-      <div class="small">見込み：実力 ${pct(h.pK)}・市場 ${pct(h.pM)}・占い ${pct(h.pO)} → 混ぜて <b>${pct(h.plWin)}</b>（妙味 ${edgeTxt}ポイント）</div></div></div>
+      <div class="small">見込み：実力 ${pct(h.pK)}・市場 ${pct(h.pM)}・占い ${pct(h.pO)} → ${MODE==="serious"?"本気モードの1着（オッズ＋実力の上乗せ、占いは入れない）":"混ぜて"} <b>${pct(h.plWin)}</b>（妙味 ${edgeTxt}ポイント）</div></div></div>
     <div class="fbox"><div class="t">枠の風水（五行・方位）</div><div class="v">
       <span class="swatch" style="background:${d.waku.css}"></span>${d.waku.name}枠＝${d.waku.gogyo}・${d.waku.dir}
       <div class="small">本日の気[${ctx.dayGogyo}]との相性 <b>${d.fengScore}</b></div></div></div>
@@ -1359,7 +1359,7 @@ function renderTrifecta(horses, anaIdx){
   const aiGap = picked.length<target? `<p class="gap">⚠ ${n}頭では最大${combos.length}点なので、${picked.length}点にしました。</p>`:"";
   const aiCard=`<article class="plan main">
       <h3>AI本線<span class="chip accent">おすすめ</span></h3>
-      <p class="what">当たる確率の高い順に、指定の点数だけ並べます。右の「分岐」は、損をしない最低オッズの目安です。</p>
+      <p class="what">当たる確率の高い順に、指定の点数だけ並べます。右はその目のオッズ（オッズがないときは、損をしない最低オッズの目安＝「分岐」）です。</p>
       ${figs(picked.length,coverP,sumOf(aiSt))}${aiGap}
       <ol class="combolist">${aiRows.slice(0,10).join("")}</ol>
       ${aiRows.length>10?`<details class="more"><summary>残り ${aiRows.length-10}点を見る</summary><ol class="combolist" start="11">${aiRows.slice(10).join("")}</ol></details>`:""}
@@ -1406,12 +1406,13 @@ function renderTrifecta(horses, anaIdx){
 
   /* ---- 妙味買い：オッズに対してAIの確率が高い目（期待値の高い順） ---- */
   let valueCard="";
-  if(tm){
+  if(tm && MODE==="serious"){
     const all=[];
     for(let i=0;i<n;i++) for(let j=0;j<n;j++){ if(j===i) continue;
       for(let k=0;k<n;k++){ if(k===i||k===j) continue;
         const q=ENG.triProb(i,j,k,tp), qm=ENG.triProb(i,j,k,tm), od=oddsOf(i,j,k);
         if(!od || q<0.002 || q/qm>2) continue;               // 確率が低すぎる目と、市場の2倍を超えて推す目は除く（モデルの誤差を買わないため）
+        if(!od.est && od.o*qm/(MODEL.R3||0.77)>1.5) continue; // 実オッズが単勝からの推定の1.5倍を超える目は除く（単勝と3連単の売れ方のずれを拾いすぎないため）
         all.push({i,j,k,p:q,od,ev:q*od.o}); } }
     all.sort((a,b)=>b.ev-a.ev);
     const vp=all.slice(0, Math.min(target, all.length));
@@ -1422,8 +1423,8 @@ function renderTrifecta(horses, anaIdx){
       const vRows=vp.map((c,x)=>comboRow(c,x,vSt,ch,true));
       PLAN_TEXT.value=`${head.replace(/（各.*?）/,"")}\n妙味買い ${vp.length}点 合計${yen(spend)}\n`+vp.map((c,x)=>`${nums[c.i]}→${nums[c.j]}→${nums[c.k]} ${yen(vSt[x])}`).join("\n");
       valueCard=`<article class="plan">
-        <h3>妙味買い<span class="chip">${anyEst?"オッズは推定":"3連単オッズで計算"}</span></h3>
-        <p class="what">「AIの確率×オッズ」の高い順。AIが市場より高く見ている目を拾います。期待回収率 <b class="num">${Math.round(back/spend*100)}%</b>（AIの確率が正しいとしたとき）。${anyEst?"3連単オッズが読めないので、単勝オッズから推定しています。推定だと、ほぼ払戻率どおりの数字になります。":""}</p>
+        <h3>妙味買い<span class="chip">実験中</span><span class="chip">${anyEst?"オッズは推定":"3連単オッズで計算"}</span></h3>
+        <p class="what">「AIの確率×オッズ」の高い順。AIが市場より高く見ている目を拾います。各行の「期待値」はAIの確率が正しいとしたときの計算上の数字で、<b>実際の回収率はまだ確かめていません</b>（単勝からの推定オッズでの答え合わせでは、ほかの買い方と同じく払戻率どおりの約72%）。実際の3連単の売れ方とのずれを拾いやすいので、1を超えても「得」とは限りません。${anyEst?"いまは3連単オッズが読めないので、単勝オッズから推定しています。":""}</p>
         ${figs(vp.length,vCover,spend)}
         <ol class="combolist">${vRows.slice(0,10).join("")}</ol>
         ${vRows.length>10?`<details class="more"><summary>残り ${vRows.length-10}点を見る</summary><ol class="combolist" start="11">${vRows.slice(10).join("")}</ol></details>`:""}
@@ -1474,13 +1475,13 @@ function renderBacktest(){
   if(!bt||!bt.all){ el.innerHTML="<p>まだ答え合わせの数字がありません。</p>"; return; }
   const row=(nm,o)=>o? `<tr><th>${nm}</th><td class="num">${o.n}</td><td class="num">${o.uni.toFixed(3)}</td><td class="num">${o.skill.toFixed(3)}</td><td class="num">${o.mkt.toFixed(3)}</td><td class="num"><b>${o.eng.toFixed(3)}</b></td><td class="num">${o.diff>0?"+":""}${o.diff.toFixed(3)}（${o.ci[0]}〜${o.ci[1]}）</td></tr>` : "";
   const a=bt.all;
-  el.innerHTML=`<p style="margin:0 0 var(--s2)">学習に使っていない期間（${escapeHtml(bt.from)}〜${escapeHtml(bt.to||"")}）で測りました。数字は勝ち馬に付けた確率の対数損失で、<b>小さいほど良い</b>。差がマイナスなら市場より良く、区間が0をまたぐなら「差があるとは言えない」です。実力はそれだけでも均等よりずっと当たりますが、オッズにはすでに織り込まれていて、上乗せしても市場とほぼ同じでした。</p>
-    <div class="ptable"><table><thead><tr><th></th><th>レース</th><th>均等</th><th>実力だけ</th><th>市場だけ</th><th>実力100%上乗せ</th><th>市場との差（95%区間）</th></tr></thead>
+  el.innerHTML=`<p style="margin:0 0 var(--s2)">学習に使っていない期間（${escapeHtml(bt.from)}〜${escapeHtml(bt.to||"")}）で測りました。数字は勝ち馬に付けた確率の対数損失で、<b>小さいほど良い</b>。差がマイナスなら市場より良く、区間が0をまたぐなら「差があるとは言えない」です。実力はそれだけでも均等よりずっと当たりますが、オッズにはすでに織り込まれていて、上乗せしても市場とほぼ同じでした。表の「実力の上乗せ」は、調整期間（${escapeHtml(bt.from)}より前）で決めた係数での数字です。いま使っている係数は、この結果を見て全期間で決め直したもので、上乗せ0%ならオッズどおりです。</p>
+    <div class="ptable"><table><thead><tr><th></th><th>レース</th><th>均等</th><th>実力だけ</th><th>市場だけ</th><th>実力の上乗せ</th><th>市場との差（95%区間）</th></tr></thead>
     <tbody>${row("全レース",a)}${row("ファイナル",bt.fin)}</tbody></table></div>
     <p style="margin:var(--s2) 0">3連単の上位30点：当たる見込み ${a.c30[0]}% → 実際 ${a.c30[1]}%（2着・3着の割引あり）。${a.tri? `3連単の対数損失：割引なし ${a.tri[0].toFixed(3)} → 割引あり ${a.tri[1].toFixed(3)}（小さいほど良い）。`:""}</p>
     <div class="ptable"><table><thead><tr><th>1着確率の区分</th><th>予想の平均</th><th>実際の勝率</th><th>頭数</th></tr></thead><tbody>
     ${a.cal.map(c=>`<tr><td>${Math.round(c[0]*100)}〜${Math.round(c[1]*100)}%</td><td class="num">${c[2]}%</td><td class="num">${c[3]}%</td><td class="num">${c[4]}</td></tr>`).join("")}</tbody></table></div>
-    <p style="margin:var(--s2) 0 0">モデル ${escapeHtml(MODEL.v)}／学習 ${escapeHtml(MODEL.trained||"")}（${MODEL.nRaces||"?"}レース）。払戻率（約77%）があるので、長く続けて回収率100%を超えるのは難しい、という前提で使ってください。</p>`;
+    <p style="margin:var(--s2) 0 0">モデル ${escapeHtml(MODEL.v)}／使ったデータ ${escapeHtml(MODEL.trained||"")}（${MODEL.nRaces||"?"}レース。実力の係数は${escapeHtml(bt.from)}より前、騎手の成績とオッズとの合わせ方は全期間）。払戻率（約77%）があるので、長く続けて回収率100%を超えるのは難しい、という前提で使ってください。</p>`;
 }
 
 function onAxes(){
@@ -1952,6 +1953,8 @@ async function fetchRace(){
     const at=new Date(d.fetchedAt||Date.now());
     const hm=`${String(at.getHours()).padStart(2,"0")}:${String(at.getMinutes()).padStart(2,"0")}`;
     const warns=[];
+    /* 発売前は、オッズのページがあっても数字が空のことがある。1頭も読めなければ発売前と同じに扱う */
+    if(d.oddsAvailable && !(d.horses||[]).some(h=>Number(h.odds)>0)) d.oddsAvailable=false;
     if(!d.oddsAvailable) warns.push("オッズはまだ発売前でした。いまは市場の軸が全馬同じ扱いです。発売が始まったら（当日）もう一度読み込んでください。");
     const race={...d.race, name:[d.race.no?d.race.no+"R":"", d.race.name, d.race.post?d.race.post+"発走":""].filter(Boolean).join(" ")};
     $("jsonInput").value=JSON.stringify({race, horses:d.horses}, null, 1);
@@ -2037,7 +2040,7 @@ function restore(){
   if(Array.isArray(d.w)&&d.w.length===3){ W=d.w.map(x=>Math.max(0,Math.min(100,Number(x)||0))); $("sKin").value=W[0]; $("sMkt").value=W[1]; $("sOcc").value=W[2]; }
   if(d.pts){ TRIF_POINTS=Math.max(3,Math.min(300,parseInt(d.pts,10)||30)); $("trifPts").value=TRIF_POINTS; }
   if(d.mode==="play"||d.mode==="serious") MODE=d.mode;
-  if(typeof d.skill==="number" && d.skill>=0 && d.skill<=2){ SKILL_MUL=d.skill; $("sSkill").value=Math.round(d.skill*100); $("pSkill").textContent=Math.round(d.skill*100)+"%"; }
+  if(typeof d.skill==="number" && d.skill>=0 && d.skill<=1){ SKILL_MUL=d.skill; $("sSkill").value=Math.round(d.skill*100); $("pSkill").textContent=Math.round(d.skill*100)+"%"; }
   if(d.stakeMode==="even"||d.stakeMode==="flat") STAKE_MODE=d.stakeMode;
   if(d.odds3 && typeof d.odds3==="object") ODDS3=cleanOdds3(d.odds3);
   $("seriousPanel").hidden= MODE!=="serious"; $("playPanel").hidden= MODE!=="play";
