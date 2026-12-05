@@ -283,7 +283,7 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
 <header class="hero">
   <div class="hero-in">
     <div class="kicker">高知競馬 一発逆転ファイナルレース</div>
-    <h1>出馬表を貼って、<span class="em">3連単の買い目</span>を出す</h1>
+    <h1>出馬表を読み込んで、<span class="em">3連単の買い目</span>を出す</h1>
     <p>AIの確率に、オッズ（市場）と占い（風水・タロットほか）を好きな割合で混ぜて、買い目を3つの型で出します。自分用の遊びの予想です。馬券は余裕資金で。</p>
   </div>
 </header>
@@ -292,42 +292,55 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
 
   <!-- ① 出馬表 -->
   <section class="card" id="inCard" aria-labelledby="inTitle">
-    <h2 id="inTitle"><span class="stepno" aria-hidden="true">1</span>出馬表を貼る</h2>
-    <ol class="how">
-      <li><span><b>出馬表をスクショ</b>して、AIアプリに送る（下の「プロンプトをコピー」も一緒に）。</span></li>
-      <li><span><b>AIの返事をそのまま</b>下の欄に貼る（前後に説明文が付いていても大丈夫）。</span></li>
-      <li><span><b>「買い目を出す」</b>を押す。貼ったデータと設定はこの端末に残ります。</span></li>
-    </ol>
+    <h2 id="inTitle"><span class="stepno" aria-hidden="true">1</span>出馬表を読み込む</h2>
     <div id="errBox" class="err-summary" role="alert" tabindex="-1" hidden>
-      <h3>読み取れませんでした</h3>
+      <h3>読み込めませんでした</h3>
       <ul id="errList"></ul>
     </div>
-    <div class="field" id="jsonField">
-      <label for="jsonInput">出馬表のデータ（AIの返事）</label>
-      <textarea id="jsonInput" spellcheck="false" placeholder='{ "race": {...}, "horses": [ {"num":1, "name":"…", "odds":3.2 …} ] }'></textarea>
+    <div class="field" id="urlField">
+      <label for="raceUrl">レースのリンク（netkeiba・オッズパーク・地方競馬情報サイト）</label>
+      <p class="help">空のままなら、開催日（②）の高知の「ファイナル」を読み込みます。出馬表とオッズは公式の地方競馬情報サイトから取ります。</p>
+      <input type="url" id="raceUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://nar.netkeiba.com/race/shutuba.html?race_id=…">
     </div>
     <div class="actions">
-      <button class="btn primary big" id="goBtn" type="button">買い目を出す</button>
-      <button class="btn" id="pasteBtn" type="button">
+      <button class="btn primary big" id="fetchBtn" type="button">出馬表とオッズを読み込む</button>
+      <button class="btn" id="pasteUrlBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>
-        貼り付けて出す</button>
+        リンクを貼って読み込む</button>
     </div>
+    <p class="small" style="margin:var(--s2) 0 0">オッズは押した時点のものです。締切前にもう一度押すと新しくなります。</p>
+    <div id="reportBox" class="note ok" role="status" hidden></div>
+    <div id="warnBox" class="note warn" hidden></div>
+
+    <details class="more" id="aiWay">
+      <summary>スクショやAIで読み込む（予備の方法）</summary>
+      <div class="in">
+        <ol class="how">
+          <li><span><b>出馬表をスクショ</b>して、AIアプリに送る（「AI用プロンプトをコピー」も一緒に）。</span></li>
+          <li><span><b>AIの返事をそのまま</b>下の欄に貼る（前後に説明文が付いていても大丈夫）。</span></li>
+          <li><span><b>「貼ったデータで出す」</b>を押す。</span></li>
+        </ol>
+        <div class="field" id="jsonField">
+          <label for="jsonInput">出馬表のデータ（AIの返事）</label>
+          <textarea id="jsonInput" spellcheck="false" placeholder='{ "race": {...}, "horses": [ {"num":1, "name":"…", "odds":3.2 …} ] }'></textarea>
+        </div>
+        <div class="row">
+          <button class="btn" id="goBtn" type="button">貼ったデータで出す</button>
+          <button class="btn" id="pasteBtn" type="button">AIの返事を貼り付けて出す</button>
+          <button class="btn" id="copyPromptBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+            AI用プロンプトをコピー</button>
+        </div>
+        <details class="more">
+          <summary>AIに送るプロンプトの中身を見る</summary>
+          <div class="in"><pre class="code" id="aiPrompt"></pre></div>
+        </details>
+      </div>
+    </details>
     <div class="minor">
-      <button class="btn" id="copyPromptBtn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
-        AI用プロンプトをコピー</button>
       <button class="btn ghost" id="sampleBtn" type="button">サンプルで試す</button>
       <button class="btn ghost" id="clearBtn" type="button">消す</button>
     </div>
-    <details class="more">
-      <summary>AIに送るプロンプトの中身を見る</summary>
-      <div class="in">
-        <p class="small" style="margin:0 0 var(--s2)">出馬表のスクショと一緒にAIへ送ると、このアプリが読める形で返ってきます。PCなら「出馬表をJSON化.bat」の出力をそのまま貼っても使えます。</p>
-        <pre class="code" id="aiPrompt"></pre>
-      </div>
-    </details>
-    <div id="reportBox" class="note ok" role="status" hidden></div>
-    <div id="warnBox" class="note warn" hidden></div>
   </section>
 
   <!-- ② 条件 -->
@@ -613,7 +626,7 @@ function seizaDaily(dateStr, seiza){
 /* ============================================================
    3軸スコア（①実力 ②市場 ③オカルト）
    ============================================================ */
-const FINAL_JOCKEYS=["妹尾","多田羅","濱尚","塚本雄","上田将","井上瑛"]; // ファイナル巧者
+const FINAL_JOCKEYS=["妹尾","多田羅","多田誠","濱尚","塚本雄","上田将","井上瑛"]; // ファイナル巧者（公式サイトの3文字略称「多田誠」も）
 const OVERHEAT_JOCKEYS=["赤岡","宮川実"];                               // 過剰人気しやすい
 const FORM_COMPRESS=0.5; // 近走の効きを圧縮（全馬「近4走勝ちなし」が出走条件のため）
 
@@ -1355,13 +1368,15 @@ function toRecent(v){
   return arr.length? arr : null;
 }
 
-function showErr(msgs){
+function showErr(msgs, fieldId){
+  fieldId=fieldId||"jsonField";
   $("errList").innerHTML=msgs.map(m=>`<li>${escapeHtml(m)}</li>`).join("");
-  $("errBox").hidden=false; $("jsonField").classList.add("err");
+  $("errBox").hidden=false; $(fieldId).classList.add("err");
+  if(fieldId==="jsonField") $("aiWay").open=true;
   $("errBox").focus({preventScroll:false});
 }
 function clearMsgs(){
-  $("errBox").hidden=true; $("jsonField").classList.remove("err"); $("trifWarn").hidden=true;
+  $("errBox").hidden=true; $("jsonField").classList.remove("err"); $("urlField").classList.remove("err"); $("trifWarn").hidden=true;
   $("reportBox").hidden=true; $("warnBox").hidden=true;
 }
 function hideResults(){
@@ -1373,10 +1388,10 @@ function loadData(opts){
   clearMsgs();
   const raw=$("jsonInput").value.trim();
   RACE=null; hideResults();
-  if(!raw){ showErr(["出馬表のデータが空です。AIの返事を、そのまま上の欄に貼ってください。"]); return false; }
+  if(!raw){ showErr(["出馬表のデータが空です。AIの返事を、そのままこの欄に貼ってください（リンクから読み込むときは、上の「出馬表とオッズを読み込む」を押します）。"]); return false; }
   try{
     const {data, horses:rawHorses}=parseRace(raw);
-    const warns=[];
+    const warns=[...(opts.extraWarns||[])];
     const raceObj=getField(data,["race","レース","raceinfo"]);
     const race=(raceObj&&typeof raceObj==="object"&&!Array.isArray(raceObj))? raceObj : {};
     const dateRaw=getField(race,["date","日付","racedate","開催日"]) ?? getField(data,["date","日付","開催日"]);
@@ -1417,7 +1432,7 @@ function loadData(opts){
     if(dupH.length) warns.push(`馬番が重なっていたので、あとの方を外しました：${dupH.map(h=>h.num+"番 "+h.name).join("、")}。AIの読み違いかもしれません。出馬表と見比べて、必要ならデータを直してください。`);
     if(list.length<3) throw new Error(`読み取れた馬が${list.length}頭だけでした。3連単には3頭以上が必要です。AIの返事に全頭が入っているか確かめてください。`);
     const noOdds=list.filter(h=>!h.odds);
-    if(noOdds.length===list.length) warns.push("オッズが1頭も読めませんでした。市場の軸は人気順だけで計算しています。");
+    if(noOdds.length===list.length && !opts.presale) warns.push("オッズが1頭も読めませんでした。市場の軸は人気順だけで計算しています。");
     else if(noOdds.length) warns.push(`オッズが読めなかった馬：${noOdds.map(h=>h.num+"番").join("・")}。この馬の市場の見込みは、ほかの馬の真ん中くらいとして計算しています。`);
     const noRecent=list.filter(h=>!h.recent).length;
     if(noRecent===list.length) warns.push("近走の着順が読めなかったので、実力の軸は騎手・枠だけで見ています。");
@@ -1426,7 +1441,7 @@ function loadData(opts){
     $("luckHeads").value=list.length;
     recompute();
     $("reportBox").className="note ok";
-    $("reportBox").innerHTML=`<b class="h">✓ ${list.length}頭を読み取りました</b>オッズ ${list.length-noOdds.length}頭・人気 ${list.filter(h=>h.pop).length}頭・近走 ${list.length-noRecent}頭 ／ 開催日 ${escapeHtml(dateStr)}`;
+    $("reportBox").innerHTML=`<b class="h">✓ ${opts.source?escapeHtml(opts.source)+"から":""}${list.length}頭を読み取りました</b>オッズ ${list.length-noOdds.length}頭・人気 ${list.filter(h=>h.pop).length}頭・近走 ${list.length-noRecent}頭 ／ 開催日 ${escapeHtml(dateStr)}`;
     $("reportBox").hidden=false;
     if(warns.length){
       $("warnBox").innerHTML=`<b class="h">⚠ 確かめてほしいこと</b><ul>${warns.map(w=>`<li>${escapeHtml(w)}</li>`).join("")}</ul>`;
@@ -1447,6 +1462,81 @@ function loadData(opts){
   }
 }
 
+/* ============================================================
+   リンクから読み込む（中継サーバー経由で地方競馬情報サイトを読む）
+   ============================================================ */
+const RELAY="https://kochi-final-relay.choppermoon1623.workers.dev";
+/* netkeiba・オッズパーク・地方競馬情報サイトのリンクから、日付とレース番号を取り出す */
+function parseRaceLink(u){
+  let s=String(u||"").trim();
+  try{ s=decodeURIComponent(s); }catch(e){}
+  let m;
+  if(/netkeiba\.com/.test(s) && (m=s.match(/race_id=(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/))){
+    if(m[2]!=="54") throw new Error("高知以外のレースのリンクです（netkeiba の場所の番号が高知の 54 ではありません）。");
+    return {date:`${m[1]}-${m[3]}-${m[4]}`, no:Number(m[5])};
+  }
+  if(/oddspark\.com/.test(s) && (m=s.match(/raceDy=(\d{4})(\d{2})(\d{2})/))){
+    const tr=(s.match(/opTrackCd=(\d+)/)||[])[1];
+    if(tr && tr!=="55") throw new Error("高知以外のレースのリンクです（オッズパークの場所の番号が高知の 55 ではありません）。");
+    const no=(s.match(/raceNb=(\d+)/)||[])[1];
+    return {date:`${m[1]}-${m[2]}-${m[3]}`, no:no?Number(no):null};
+  }
+  if(/keiba\.go\.jp/.test(s) && (m=s.match(/k_raceDate=(\d{4})\/(\d{2})\/(\d{2})/))){
+    const bb=(s.match(/k_babaCode=(\d+)/)||[])[1];
+    if(bb && bb!=="31") throw new Error("高知以外のレースのリンクです（地方競馬情報サイトの場所の番号が高知の 31 ではありません）。");
+    const no=(s.match(/k_raceNo=(\d+)/)||[])[1];
+    return {date:`${m[1]}-${m[2]}-${m[3]}`, no:no?Number(no):null};
+  }
+  throw new Error("このリンクからはレースが分かりませんでした。netkeiba・オッズパーク・地方競馬情報サイトで、高知のレース（出馬表かオッズ）のページのリンクを貼ってください。");
+}
+let FETCHING=false;
+async function fetchRace(){
+  if(FETCHING) return;
+  clearMsgs();
+  const url=$("raceUrl").value.trim();
+  let target;
+  try{ target= url? parseRaceLink(url) : {date:$("raceDate").value||todayStr(), no:null}; }
+  catch(e){ showErr([e.message],"urlField"); return; }
+  const btn=$("fetchBtn"), label=btn.textContent;
+  FETCHING=true; btn.disabled=true; btn.textContent="読み込んでいます…";
+  const ctl=("AbortController" in window)? new AbortController():null;
+  const timer=setTimeout(()=>ctl&&ctl.abort(),12000);
+  try{
+    const q=`date=${target.date}`+(target.no?`&no=${target.no}`:"");
+    const r=await fetch(`${RELAY}/race?${q}`, ctl?{signal:ctl.signal}:{});
+    let d=null; try{ d=await r.json(); }catch(e){}
+    if(!d || !d.ok) throw new Error((d&&d.error) || `読み込めませんでした（${r.status}）。少し待ってからもう一度押してください。`);
+    const at=new Date(d.fetchedAt||Date.now());
+    const hm=`${String(at.getHours()).padStart(2,"0")}:${String(at.getMinutes()).padStart(2,"0")}`;
+    const warns=[];
+    if(!d.oddsAvailable) warns.push("オッズはまだ発売前でした。いまは市場の軸が全馬同じ扱いです。発売が始まったら（当日）もう一度読み込んでください。");
+    const race={...d.race, name:[d.race.no?d.race.no+"R":"", d.race.name, d.race.post?d.race.post+"発走":""].filter(Boolean).join(" ")};
+    $("jsonInput").value=JSON.stringify({race, horses:d.horses}, null, 1);
+    loadData({source:`公式サイト（${hm} 時点）`, extraWarns:warns, presale:!d.oddsAvailable});
+  }catch(e){
+    const msg = e.name==="AbortError"? "12秒たっても返事がありません。電波の良い所でもう一度押してください。"
+      : (e instanceof TypeError)? "読み込めませんでした（ネットにつながっていないかもしれません）。電波を確かめて、もう一度押してください。"
+      : e.message;
+    showErr([msg],"urlField");
+  }finally{
+    clearTimeout(timer); FETCHING=false; btn.disabled=false; btn.textContent=label;
+  }
+}
+async function pasteUrlAndGo(){
+  if(!navigator.clipboard || !navigator.clipboard.readText){
+    clearMsgs(); showErr(["この端末ではボタンからの貼り付けが使えません。リンクの欄を長押しして「ペースト」してから「出馬表とオッズを読み込む」を押してください。"],"urlField"); return;
+  }
+  try{
+    const t=(await navigator.clipboard.readText()||"").trim();
+    const m=t.match(/https?:\/\/\S+/);
+    if(!m){ clearMsgs(); showErr(["コピーされている文字にリンクがありません。レースのページのリンクをコピーしてから押してください。"],"urlField"); return; }
+    $("raceUrl").value=m[0]; save();
+    fetchRace();
+  }catch(e){
+    clearMsgs(); showErr(["貼り付けが許可されませんでした。リンクの欄を長押しして「ペースト」してから「出馬表とオッズを読み込む」を押してください。"],"urlField");
+  }
+}
+
 async function pasteAndGo(){
   if(!navigator.clipboard || !navigator.clipboard.readText){
     showErr(["この端末ではボタンからの貼り付けが使えません。入力欄を長押しして「ペースト」してから「買い目を出す」を押してください。"]);
@@ -1463,11 +1553,11 @@ async function pasteAndGo(){
 }
 
 function clearAll(){
-  const prev=$("jsonInput").value;
-  if(!prev.trim() && !RACE) return;
-  $("jsonInput").value="";
+  const prev=$("jsonInput").value, prevUrl=$("raceUrl").value;
+  if(!prev.trim() && !prevUrl.trim() && !RACE) return;
+  $("jsonInput").value=""; $("raceUrl").value="";
   RACE=null; clearMsgs(); hideResults(); save();
-  toast("貼ったデータを消しました", {label:"元に戻す", fn:()=>{ $("jsonInput").value=prev; loadData({quiet:true}); }});
+  toast("読み込んだデータを消しました", {label:"元に戻す", fn:()=>{ $("jsonInput").value=prev; $("raceUrl").value=prevUrl; if(prev.trim()) loadData({quiet:true}); else save(); }});
 }
 
 function loadSample(){
@@ -1482,7 +1572,7 @@ const SAVE_KEY="kochiFinal.v2";
 function save(){
   try{
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      json:$("jsonInput").value, w:W, pts:TRIF_POINTS, stake:STAKE, date:$("raceDate").value,
+      json:$("jsonInput").value, url:$("raceUrl").value, w:W, pts:TRIF_POINTS, stake:STAKE, date:$("raceDate").value,
       weather:WEATHER, track:TRACK, luckHeads:$("luckHeads").value, luckCount:$("luckCount").value, at:Date.now()
     }));
   }catch(e){}
@@ -1497,6 +1587,7 @@ function restore(){
   if(WEATHER_OPTS.includes(d.weather)) WEATHER=d.weather;
   if(TRACK_OPTS.includes(d.track)) TRACK=d.track;
   if(d.luckHeads) $("luckHeads").value=d.luckHeads;
+  if(typeof d.url==="string") $("raceUrl").value=d.url;
   if(d.luckCount) $("luckCount").value=d.luckCount;
   if(d.date) $("raceDate").value=d.date;
   if(d.json && d.json.trim()){
@@ -1588,6 +1679,10 @@ const SAMPLE={
 $("aiPrompt").textContent=AI_PROMPT;
 $("raceDate").value=todayStr();
 $("goBtn").onclick=()=>loadData();
+$("fetchBtn").onclick=fetchRace;
+$("pasteUrlBtn").onclick=pasteUrlAndGo;
+$("raceUrl").addEventListener("change",save);
+$("raceUrl").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); fetchRace(); } });
 $("pasteBtn").onclick=pasteAndGo;
 $("copyPromptBtn").onclick=copyPrompt;
 $("sampleBtn").onclick=loadSample;
