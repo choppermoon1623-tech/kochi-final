@@ -593,6 +593,79 @@ function kakuFortune(name){
   return {total:t, reduced:r, score, label};
 }
 
+/* ---- 姓名判断（五格）：冠名を「姓」、残りを「名」と見立てる。冠名がない馬は名前を半分に分ける ---- */
+const KANMEI=["メイショウ","ダノン","サクラ","エイシン","スズカ","ヤマニン","マイネル","マイネ","コスモ","ゴールド","シゲル","ナムラ","トウカイ","タガノ","ウイン","アドマイヤ","ニシノ","セイウン","ヒシ","マチカネ","カシノ","ペイシャ","サンライズ","ブレイブ","キタサン","ヴィクトワール","テイエム","ワンダー","ジャスタ","ミッキー","トーセン","ロード","レッド","シルク","ラブリー","ハギノ","エムティ","ユイノ","ヤマメ","カネトシ","アイファー","ベル","クリノ","ララ","ビップ","シャイニー","モズ","グラン","オメガ","ハルノ","ゲンパチ"];
+const KAKU_DAIKICHI=new Set([1,3,5,6,11,13,15,16,21,23,24,29,31,32,33,37,39,41,45,47,48,52,57,61,63,65,67,68,81]);
+const KAKU_KICHI=new Set([7,8,17,18,25,35,38,58]);
+function kakuJudge(n){
+  const r=n%80===0? 80 : n>81? n%80 : n;   // 81を超えたら80を引いて見る
+  if(KAKU_DAIKICHI.has(r)) return {r, label:"大吉", score:92};
+  if(KAKU_KICHI.has(r)) return {r, label:"吉", score:74};
+  return {r, label:"凶", score:40};
+}
+const kakuGogyo=n=>["水","木","木","火","火","土","土","金","金","水"][n%10];
+function charKaku(ch){ return KAKU[ch]!==undefined? KAKU[ch] : (ch>="ァ"&&ch<="ヶ"? 2 : (/[一-龯]/.test(ch)? 8 : 1)); }
+function seimei(name, dayGogyo){
+  const chars=[...String(name||"").replace(/[\s　・]/g,"")];
+  if(chars.length<2) return null;
+  const full=chars.join("");
+  let k=KANMEI.filter(x=>full.startsWith(x) && full.length>x.length).sort((a,b)=>b.length-a.length)[0];
+  let cut= k? [...k].length : Math.ceil(chars.length/2);
+  while(!k && cut<chars.length-1 && /[ーァィゥェォャュョッヮ]/.test(chars[cut])) cut++;   // 「ー」や小さい字は前の字につける
+  const sei=chars.slice(0,cut), mei=chars.slice(cut);
+  const sum=a=>a.reduce((t,c)=>t+charKaku(c),0);
+  const ten=sum(sei)+(sei.length===1?1:0), chi=sum(mei)+(mei.length===1?1:0);
+  const jin=charKaku(sei[sei.length-1])+charKaku(mei[0]);
+  const sou=sum(sei)+sum(mei);
+  const gai=Math.max(2, ten+chi-jin);
+  const J={jin:kakuJudge(jin), sou:kakuJudge(sou), chi:kakuJudge(chi), gai:kakuJudge(gai)};
+  const g=kakuGogyo(jin);
+  const kakuScore=J.jin.score*0.35+J.sou.score*0.3+J.chi.score*0.2+J.gai.score*0.15;
+  const score=Math.round(kakuScore*0.8+gogyoCompat(g, dayGogyo)*0.2);
+  return {sei:sei.join(""), mei:mei.join(""), kanmei:!!k, ten, jin, chi, gai, sou, J, gogyo:g, score};
+}
+
+/* ---- 四柱推命（年柱・月柱・日柱。生まれた時刻は分からないので時柱はなし） ---- */
+const SETSU=[[1,6,1],[2,4,2],[3,6,3],[4,5,4],[5,6,5],[6,6,6],[7,7,7],[8,8,8],[9,8,9],[10,8,10],[11,7,11],[12,7,0]]; // [月,節入りの日(目安),月支] 寅=2
+function toBirth(v, year){
+  const m=String(v||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).match(/(?:(\d{4})\D)?(\d{1,2})\D(\d{1,2})/);
+  if(!m) return null;
+  const y=m[1]? Number(m[1]) : year, mo=Number(m[2]), d=Number(m[3]);
+  if(!y || mo<1 || mo>12 || d<1 || d>31) return null;
+  const dt=new Date(Date.UTC(y,mo-1,d));
+  if(dt.getUTCMonth()!==mo-1) return null;
+  return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+const TSUHEN={比肩:[65,"自分の力で押し切る日"],劫財:[40,"取り合いで消耗しがち"],食神:[85,"のびのび走れる日"],傷官:[55,"切れるが気まぐれ"],
+  偏財:[95,"一発の財運。穴の気配"],正財:[88,"堅実に稼ぐ日"],偏官:[45,"プレッシャーが強い"],正官:[78,"まじめに力を出す日"],偏印:[50,"ひらめき頼みでむら"],印綬:[72,"守られて落ち着く日"]};
+function tsuhen(me, other){
+  const e1=KAN_GOGYO[me], e2=KAN_GOGYO[other], same=(JIKKAN.indexOf(me)%2)===(JIKKAN.indexOf(other)%2);
+  const i1=gogyoIndex(e1), i2=gogyoIndex(e2);
+  if(i1===i2) return same?"比肩":"劫財";
+  if((i1+1)%5===i2) return same?"食神":"傷官";
+  if((i1+2)%5===i2) return same?"偏財":"正財";
+  if((i2+2)%5===i1) return same?"偏官":"正官";
+  return same?"偏印":"印綬";
+}
+function shichu(birth, raceDate){
+  const [y,mo,d]=birth.split("-").map(Number);
+  const yy=(mo<2||(mo===2&&d<4))? y-1 : y;            // 年は立春（2/4ごろ）で切りかえ
+  const ye=yearEto(yy), yk=JIKKAN.indexOf(ye.kan);
+  let ms=0; SETSU.forEach(([m,dd,b])=>{ if(mo>m||(mo===m&&d>=dd)) ms=b; });
+  if(mo===1 && d<6) ms=0;                              // 1/6より前は前の年の子月
+  const off=(ms-2+12)%12, mk=([2,4,6,8,0][yk%5]+off)%10;
+  const day=dayEto(birth), today=dayEto(raceDate);
+  const pillars=[{n:"年",kan:ye.kan,shi:ye.shi},{n:"月",kan:JIKKAN[mk],shi:JUNISHI[ms]},{n:"日",kan:day.kan,shi:day.shi}];
+  const cnt={木:0,火:0,土:0,金:0,水:0};
+  pillars.forEach(p=>{ cnt[KAN_GOGYO[p.kan]]++; cnt[SHI_GOGYO[p.shi]]++; });
+  const order=Object.keys(cnt).sort((a,b)=>cnt[a]-cnt[b]);
+  const lack=order[0], strong=order[4];
+  const tg=tsuhen(day.kan, today.kan);
+  const need= today.gogyo===lack? 92 : gogyoIndex(today.gogyo)===(gogyoIndex(lack)+4)%5? 80 : today.gogyo===strong? 45 : 65; // 足りない五行を当日が補えば吉
+  const score=Math.round(TSUHEN[tg][0]*0.7+need*0.3);
+  return {pillars, nichishu:day.kan, nichishuGogyo:KAN_GOGYO[day.kan], todayKan:today.kan, tg, tgText:TSUHEN[tg][1], cnt, lack, strong, need, score, birth};
+}
+
 /* ---- 言霊（頭文字の母音→五行） ---- */
 function kotodama(name, dayGogyo){
   const head=(name||"　").charAt(0);
@@ -788,21 +861,24 @@ function occultDetail(h, ctx){
   const fengScore=gogyoCompat(waku.gogyo, ctx.dayGogyo);
   const koto=kotodama(h.name, ctx.dayGogyo);
   const kaku=kakuFortune(h.name);
-  let eto=null, etoScore=60;
+  const sm=seimei(h.name, ctx.dayGogyo);
+  let eto=null, etoScore=60, sc=null;
   if(h.birthYear){ eto=yearEto(h.birthYear); etoScore=gogyoCompat(eto.gogyo, ctx.dayShiGogyo); }
+  const bd=h.birthYear? toBirth(h.birth, h.birthYear) : null;
+  if(bd) sc=shichu(bd, ctx.dateStr);
   const seiza=seizaFromNum(h.num);
   const seizaScore=seizaDaily(ctx.dateStr, seiza);
   const tarot=drawTarot(seed);
   const colorMatch = (waku.name===ctx.luckColor.n)?100:55;
-  let occult=
-     fengScore*0.22 + koto.score*0.13 + kaku.score*0.15 +
-     etoScore*0.15 + seizaScore*0.15 + tarot.score*0.15 + colorMatch*0.05;
+  // 誕生日が分かれば干支の代わりに四柱推命（重み0.20）、分からなければ干支（0.15）
+  const nameS= sm? sm.score : kaku.score, birthS= sc? sc.score : etoScore, wB= sc? 0.20 : 0.15;
+  let occult=(fengScore*0.18 + koto.score*0.12 + nameS*0.15 + birthS*wB + seizaScore*0.13 + tarot.score*0.17 + colorMatch*0.05)/(0.80+wB);
   let tenkoScore=null;
   if(ctx.weatherGogyo){
     tenkoScore=gogyoCompat(waku.gogyo, ctx.weatherGogyo);
     occult=occult*0.88 + tenkoScore*0.12;
   }
-  return {occult, waku, fengScore, koto, kaku, eto, etoScore,
+  return {occult, waku, fengScore, koto, kaku, sm, sc, eto, etoScore,
           seiza, seizaScore, tarot, colorMatch, tenkoScore};
 }
 
@@ -829,7 +905,9 @@ function oneLine(d){
   else bits.push(`「${d.tarot.name}」の導き`);
   if(d.fengScore>=88) bits.push("枠の気が今日の流れに乗る");
   else if(d.fengScore<=40) bits.push("枠の五行がやや逆風");
-  if(d.kaku.score>=90) bits.push("馬名は大吉数");
+  if(d.sc && d.sc.score>=80) bits.push(`四柱推命は「${d.sc.tg}」の日`);
+  else if(d.sm && d.sm.J.jin.label==="大吉" && d.sm.J.sou.label==="大吉") bits.push("姓名判断は人格・総格とも大吉");
+  else if(!d.sm && d.kaku.score>=90) bits.push("馬名は大吉数");
   if(d.seizaScore>=85) bits.push(`${d.seiza.n}が絶好調`);
   return bits.slice(0,2).join("／");
 }
@@ -1019,13 +1097,21 @@ function detailHtml(h, ctx, edgeTxt){
     <div class="fbox"><div class="t">枠の風水（五行・方位）</div><div class="v">
       <span class="swatch" style="background:${d.waku.css}"></span>${d.waku.name}枠＝${d.waku.gogyo}・${d.waku.dir}
       <div class="small">本日の気[${ctx.dayGogyo}]との相性 <b>${d.fengScore}</b></div></div></div>
-    <div class="fbox"><div class="t">馬名の画数</div><div class="v">
+    ${d.sm? `<div class="fbox"><div class="t">姓名判断（五格）</div><div class="v">
+      ${escapeHtml(d.sm.sei)}｜${escapeHtml(d.sm.mei)}<span class="small">（${d.sm.kanmei?"冠名を姓に":"半分に分けて"}）</span>
+      <div class="small">人格 ${d.sm.jin}${d.sm.J.jin.label}・総格 ${d.sm.sou}${d.sm.J.sou.label}・地格 ${d.sm.chi}${d.sm.J.chi.label}・外格 ${d.sm.gai}${d.sm.J.gai.label}（天格 ${d.sm.ten}）
+      ／ 人格の五行[${d.sm.gogyo}] → 点 <b>${d.sm.score}</b></div></div></div>`
+    : `<div class="fbox"><div class="t">馬名の画数</div><div class="v">
       総画 ${d.kaku.total} → ${d.kaku.reduced}（${d.kaku.label}）
-      <div class="small">運勢点 <b>${d.kaku.score}</b></div></div></div>
+      <div class="small">運勢点 <b>${d.kaku.score}</b></div></div></div>`}
     <div class="fbox"><div class="t">言霊（頭文字）</div><div class="v">
       「${escapeHtml(d.koto.head)}」＝母音[${d.koto.vowel}]→${d.koto.gogyo}
       <div class="small">本日の気との響き <b>${d.koto.score}</b></div></div></div>
-    <div class="fbox"><div class="t">干支</div><div class="v small">${etoTxt}</div></div>
+    ${d.sc? `<div class="fbox"><div class="t">四柱推命（${d.sc.birth.replace(/-/g,"/")}生・時柱なし）</div><div class="v">
+      ${d.sc.pillars.map(p=>`${p.n}柱 ${p.kan}${p.shi}`).join("・")}
+      <div class="small">日主 ${d.sc.nichishu}（${d.sc.nichishuGogyo}）× 当日の干 ${d.sc.todayKan} → <b>${d.sc.tg}</b>：${d.sc.tgText}
+      ／ 五行 ${Object.entries(d.sc.cnt).map(([k,v])=>k+v).join(" ")}（足りないのは${d.sc.lack}）→ 点 <b>${d.sc.score}</b></div></div></div>`
+    : `<div class="fbox"><div class="t">干支</div><div class="v small">${etoTxt}</div></div>`}
     <div class="fbox"><div class="t">星座（馬番の見立て）</div><div class="v">
       ${d.seiza.emo} ${d.seiza.n}
       <div class="small">今日の運 <b>${d.seizaScore}</b></div></div></div>
@@ -1544,6 +1630,7 @@ function loadData(opts){
         recent:toRecent(getField(h,["recent","recentfinishes","recentresults","kinso","近走","近5走","last5","着順","results","着順履歴"])),
         birthYear: birthYearFromSexAge(sexAge, raceYear),
         past: toPast(h.past),
+        birth: toStr(getField(h,["birth","birthday","birthdate","生年月日","誕生日"])).slice(0,12),
         scratched: isScratched(h)
       };
     });
@@ -1769,7 +1856,7 @@ function updateJump(){
 }
 /* ---- AI用プロンプト ---- */
 const AI_PROMPT=`添付した高知競馬ファイナルレースの出馬表スクショを読み取り、下記JSON形式【のみ】を出力してください（説明文不要）。
-読み取れない項目は省略可。馬名はカタカナ、recent は近走着順を新しい順で。
+読み取れない項目は省略可。馬名はカタカナ、recent は近走着順を新しい順で。birth は生まれた月日（「04.03生」なら "04-03"）。
 出走取消・競走除外の馬は "scratched": true を付けてください。
 
 {
@@ -1778,7 +1865,7 @@ const AI_PROMPT=`添付した高知競馬ファイナルレースの出馬表ス
     {
       "num": 1, "waku": 1, "name": "サンプルホース",
       "sexAge": "牡4", "jockey": "騎手名", "weight": 57,
-      "odds": 3.2, "pop": 1, "recent": [9, 5, 11, 6]
+      "odds": 3.2, "pop": 1, "recent": [9, 5, 11, 6], "birth": "04-03"
     }
   ]
 }`;
@@ -1787,16 +1874,16 @@ const AI_PROMPT=`添付した高知競馬ファイナルレースの出馬表ス
 const SAMPLE={
   race:{name:"一発逆転ファイナルレース（記者選抜）", date: todayStr(), course:"高知", distance:"ダ1300m"},
   horses:[
-    {num:1,name:"ゴールデンミラクル",sexAge:"牡5",jockey:"赤岡修次",odds:4.5,pop:2,recent:[5,2,8,4]},
-    {num:2,name:"ヨミガエルヒカリ",sexAge:"牝4",jockey:"宮川実",odds:3.1,pop:1,recent:[4,3,6]},
-    {num:3,name:"アンラッキーボーイ",sexAge:"牡6",jockey:"濱尚美",odds:18.0,pop:7,recent:[9,5,11,6]},
-    {num:4,name:"ツキノウサギ",sexAge:"牝5",jockey:"多田羅誠也",odds:6.8,pop:3,recent:[2,8,7,5]},
-    {num:5,name:"ホシヨミノカゼ",sexAge:"牡4",jockey:"上田将司",odds:9.2,pop:4,recent:[3,4,10,7]},
-    {num:6,name:"シックスセンス",sexAge:"牡4",jockey:"塚本雄大",odds:12.5,pop:5,recent:[5,2,6]},
-    {num:7,name:"オカルトクイーン",sexAge:"牝6",jockey:"妹尾浩一朗",odds:31.0,pop:9,recent:[10,7,4,9]},
-    {num:8,name:"タロットエース",sexAge:"牡5",jockey:"井上瑛太",odds:15.0,pop:6,recent:[4,6,9,2]},
-    {num:9,name:"フウスイマスター",sexAge:"牡7",jockey:"佐原秀泰",odds:22.0,pop:8,recent:[7,9,5]},
-    {num:10,name:"ラストデスティニー",sexAge:"牝4",jockey:"永森大智",odds:48.0,pop:10,recent:[12,8,10,11]}
+    {num:1,name:"ゴールデンミラクル",sexAge:"牡5",birth:"03-12",jockey:"赤岡修次",odds:4.5,pop:2,recent:[5,2,8,4]},
+    {num:2,name:"ヨミガエルヒカリ",sexAge:"牝4",birth:"04-27",jockey:"宮川実",odds:3.1,pop:1,recent:[4,3,6]},
+    {num:3,name:"アンラッキーボーイ",sexAge:"牡6",birth:"02-18",jockey:"濱尚美",odds:18.0,pop:7,recent:[9,5,11,6]},
+    {num:4,name:"ツキノウサギ",sexAge:"牝5",birth:"05-03",jockey:"多田羅誠也",odds:6.8,pop:3,recent:[2,8,7,5]},
+    {num:5,name:"ホシヨミノカゼ",sexAge:"牡4",birth:"03-30",jockey:"上田将司",odds:9.2,pop:4,recent:[3,4,10,7]},
+    {num:6,name:"シックスセンス",sexAge:"牡4",birth:"04-09",jockey:"塚本雄大",odds:12.5,pop:5,recent:[5,2,6]},
+    {num:7,name:"オカルトクイーン",sexAge:"牝6",birth:"02-25",jockey:"妹尾浩一朗",odds:31.0,pop:9,recent:[10,7,4,9]},
+    {num:8,name:"タロットエース",sexAge:"牡5",birth:"05-21",jockey:"井上瑛太",odds:15.0,pop:6,recent:[4,6,9,2]},
+    {num:9,name:"フウスイマスター",sexAge:"牡7",birth:"03-07",jockey:"佐原秀泰",odds:22.0,pop:8,recent:[7,9,5]},
+    {num:10,name:"ラストデスティニー",sexAge:"牝4",birth:"04-15",jockey:"永森大智",odds:48.0,pop:10,recent:[12,8,10,11]}
   ]
 };
 
