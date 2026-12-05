@@ -232,6 +232,13 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
 .fbox .t{font-size:var(--fs-xs);color:var(--accent-text);font-weight:700}
 .fbox .v{font-size:var(--fs-sm)}
 .fbox .small b{color:var(--ink)}
+.fbox.wide{grid-column:1/-1}
+.ptable{overflow-x:auto;margin:var(--s1) 0}
+.ptable table{border-collapse:collapse;width:100%;font-size:var(--fs-xs);white-space:nowrap}
+.ptable th,.ptable td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+.ptable th{color:var(--sub);font-weight:700}
+.ptable td.num{text-align:right}
+.ptable td.cls{max-width:12em;overflow:hidden;text-overflow:ellipsis}
 .swatch{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(255,255,255,.35)}
 .up{color:var(--ok)} .rev{color:var(--ng)}
 
@@ -351,7 +358,7 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
     <div class="grp">
       <h3>何を信じるか（3つの割合）</h3>
       <div class="axes">
-        <div class="ax kin"><label for="sKin">ガチ実力（近走＋高知の補正）</label><span class="pct num" id="pKin">25%</span>
+        <div class="ax kin"><label for="sKin">ガチ実力（近5走のタイム差・着順・クラス・先行力）</label><span class="pct num" id="pKin">25%</span>
           <input type="range" id="sKin" min="0" max="100" step="5" value="25"></div>
         <div class="ax mkt"><label for="sMkt">市場（オッズ・人気）</label><span class="pct num" id="pMkt">40%</span>
           <input type="range" id="sMkt" min="0" max="100" step="5" value="40"></div>
@@ -362,11 +369,24 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
         <span class="small">おまかせ：</span>
         <div class="seg" id="presetSeg" role="group" aria-label="割合のおまかせ">
           <button type="button" data-w="25,40,35">バランス</button>
+          <button type="button" data-w="20,80,0">データ重視</button>
           <button type="button" data-w="40,45,15">ガチ寄り</button>
           <button type="button" data-w="10,30,60">オカルト寄り</button>
         </div>
       </div>
-      <p class="small" style="margin:var(--s2) 0 0">ファイナルは近4走勝ちなしの馬がそろい、能力差が小さめ。迷ったら市場をやや重めに。</p>
+      <details class="more">
+        <summary>過去45レースで答え合わせした結果</summary>
+        <div class="in small">
+          <p style="margin:0 0 var(--s2)">2026年6月〜12月の高知ファイナル45レースで、勝ち馬にどれだけ確率を付けられたかを比べました（数字が小さいほど良い）。</p>
+          <ul style="margin:0;padding-left:1.2em">
+            <li>みな同じ確率：2.45</li>
+            <li>近5走の実力だけ：2.30（当てずっぽうよりは当たる。高知は<b>先行する馬</b>が残りやすい）</li>
+            <li>オッズ（市場）だけ：2.16</li>
+            <li>市場80%＋実力20%：2.16（ほとんど変わらない＝近走はオッズにほぼ織り込み済み）</li>
+          </ul>
+          <p style="margin:var(--s2) 0 0">「データ重視」はこの結果からの割合です。45レースは少ないので、差は目安として見てください。占いは当たりを良くするものではなく、遊びの味付けです。</p>
+        </div>
+      </details>
     </div>
 
     <div class="grp">
@@ -647,8 +667,87 @@ const TRACK_OPTS=["良","稍重","重","不良"];
 let WEATHER="";      // ""=指定なし
 let TRACK="良";
 
+/* ============================================================
+   近5走の分析（地方競馬情報サイトから読み込んだときだけ使う）
+   2026年6〜12月の高知ファイナル45レースで答え合わせして決めた値（_work/backtest）
+   ============================================================ */
+const zen2hanAll=s=>String(s||"").replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[－−‐]/g,"-");
+/* クラス名→強さの目安（大きいほど上）。A＞B＞C1＞C2＞C3、同じクラスは番号が小さいほど上 */
+function classLevel(name){
+  const m=zen2hanAll(name).replace(/\s/g,"").match(/(A|B|C)([123])?-?(\d+)?/);
+  if(!m) return null;
+  const base=m[1]==="A"?5:m[1]==="B"?4:m[2]==="1"?3:m[2]==="2"?2:1;
+  return base*100-Math.min(m[3]?Number(m[3]):10,40);
+}
+const FORM_P={wTime:0.6, perSec:10, clsK:1, clsCap:10, decay:0.8, prior:0.5, l3K:6, l3Cap:8, frontK:15, restDays:60, restPen:4};
+const FORM_T=16;   // 実力の点の差を確率にするときの温度（答え合わせでいちばん良かった値）
+function raceScore(r, today){
+  const P=FORM_P;
+  if(!r.rank || !r.field) return null;
+  const diff=(typeof r.diff==="number")? r.diff : null;
+  const timeS= diff==null? null : (diff<=0? 100+5*Math.min(-diff,1) : Math.max(0,100-P.perSec*diff));
+  const rankS=100*(1-(r.rank-1)/Math.max(r.field-1,1));
+  let s= timeS==null? rankS : P.wTime*timeS+(1-P.wTime)*rankS;
+  if(r.clsLv!=null && today.clsLv!=null) s+=Math.max(-P.clsCap,Math.min(P.clsCap,(r.clsLv-today.clsLv)*P.clsK));
+  return s;
+}
+function fieldStatsOf(horses){
+  const v=[]; horses.forEach(h=>(h.past||[]).slice(0,5).forEach(r=>{ if(r.last3f>30&&r.last3f<50) v.push(r.last3f); }));
+  return {l3avg: v.length? v.reduce((a,b)=>a+b,0)/v.length : null};
+}
+function formScore(h, today, fs){
+  const P=FORM_P, past=(h.past||[]).slice(0,5);
+  let num=0, den=0; const races=[];
+  past.forEach((r,k)=>{
+    const sc=raceScore(r,today);
+    if(sc==null){ races.push(null); return; }
+    let w=Math.pow(P.decay,k);
+    if(r.dist && today.dist && Math.abs(r.dist-today.dist)>100) w*=0.7;
+    if(r.venue && !/高知/.test(r.venue)) w*=0.6;
+    num+=sc*w; den+=w; races.push(sc);
+  });
+  const parts={races};
+  let score=(num+50*P.prior)/(den+P.prior);
+  parts.base=score;
+  const l3=past.map(r=>r.last3f).filter(x=>x>30&&x<50);
+  parts.l3=0;
+  if(l3.length && fs && fs.l3avg){ const my=l3.reduce((a,b)=>a+b,0)/l3.length; parts.l3avg=my; parts.l3=Math.max(-P.l3Cap,Math.min(P.l3Cap,(fs.l3avg-my)*P.l3K)); }
+  const fr=past.map(r=>(r.pass&&r.field)? Number(String(r.pass).split("-")[0])/r.field : null).filter(x=>x!=null&&isFinite(x));
+  parts.front= fr.length? fr.reduce((a,b)=>a+b,0)/fr.length : null;
+  parts.style= parts.front==null? "" : parts.front<=0.25? "逃げ・先行" : parts.front<=0.5? "好位" : parts.front<=0.75? "中団" : "後方";
+  parts.frontAdj= parts.front==null? 0 : P.frontK*(0.5-parts.front)*2;
+  parts.rest= (past[0]&&past[0].date&&today.date)? Math.round((new Date(today.date)-new Date(past[0].date))/86400000) : null;
+  parts.restAdj= (parts.rest!=null && parts.rest>P.restDays)? -P.restPen : 0;
+  score+=parts.l3+parts.frontAdj+parts.restAdj;
+  return {score:Math.max(0,Math.min(100,score)), parts};
+}
+
+/* 読み込んだ近5走を、数と文字だけの安全な形にそろえる */
+function toPast(a){
+  if(!Array.isArray(a)) return [];
+  const n=x=>(typeof x==="number"&&isFinite(x))? x : null, t=(x,m)=>String(x==null?"":x).slice(0,m);
+  return a.slice(0,5).filter(r=>r&&typeof r==="object").map(r=>({
+    date:/^\d{4}-\d{2}-\d{2}$/.test(r.date)? r.date : "", cond:t(r.cond,4), field:n(r.field), venue:t(r.venue,8), dist:n(r.dist),
+    rank:n(r.rank), rankNote:t(r.rankNote,6), cls:t(r.cls,40), clsLv:n(r.clsLv), pop:n(r.pop),
+    last3f:n(r.last3f), pass:/^[\d-]{1,15}$/.test(r.pass||"")? r.pass : "", diff:n(r.diff)
+  }));
+}
+
 function fundamentalScore(h, track){
   let s;
+  const jk0=String(h.jockey||"");
+  h._form=null;
+  if(RACE && RACE._today && h.past && h.past.some(r=>r.rank)){
+    // 近5走で見る（騎手の加点は答え合わせで当たりが悪くなったので入れない。巧者は目印だけ）
+    const f=formScore(h, RACE._today, RACE._fstats);
+    h._form=f.parts; s=f.score;
+    h._finalJockey=FINAL_JOCKEYS.some(x=>jk0.includes(x)); h._overheat=h._bigLoss=false; h._frame="";
+    const bias=(TRACK_INFO[track]||TRACK_INFO["良"]).bias;
+    h._wetInner=h._wetOuter=false;
+    if(h.waku===1){ s+=bias[1]; h._frame="内"; h._wetInner=(bias[1]>0); }
+    else if(h.waku===8){ s+=bias[8]; h._frame="外"; h._wetOuter=(bias[8]<=-2); }
+    return clamp(s);
+  }
   if(h.recent && h.recent.length){
     let num=0,den=0;
     h.recent.forEach((p,i)=>{ const w=Math.pow(0.7,i);
@@ -709,7 +808,12 @@ function occultDetail(h, ctx){
 
 function finalTags(h){
   let t="";
-  if(h._finalJockey) t+=`<span class="chip ok">ファイナル巧者</span>`;
+  if(h._form){
+    if(h._form.style) t+=`<span class="chip${h._form.style==="逃げ・先行"?" ok":""}">${h._form.style}</span>`;
+    if(h._form.restAdj) t+=`<span class="chip warn">休み明け ${h._form.rest}日</span>`;
+    if(h._finalJockey) t+=`<span class="chip">巧者の騎手（点には入れない）</span>`;
+  }
+  else if(h._finalJockey) t+=`<span class="chip ok">ファイナル巧者</span>`;
   if(h._overheat)    t+=`<span class="chip ng">過剰人気で減点</span>`;
   if(h._bigLoss)     t+=`<span class="chip warn">前走大敗の妙味</span>`;
   if(h._wetInner)    t+=`<span class="chip ok">道悪の内・前残り</span>`;
@@ -804,6 +908,10 @@ function recompute(){
   const field={n, maxImplied};
   const w=weights();
 
+  const rr=RACE.race||{};
+  RACE._hasPast=horses.some(h=>h.past && h.past.some(r=>r.rank));
+  RACE._today= RACE._hasPast? {date:ctx.dateStr, dist:Number(String(rr.distance||"").replace(/\D/g,""))||null, clsLv:(rr.clsLv!=null?rr.clsLv:classLevel(rr.name))} : null;
+  RACE._fstats= RACE._hasPast? fieldStatsOf(horses) : null;
   horses.forEach(h=>{
     h.fund=fundamentalScore(h, ctx.track);
     h.mkt=marketScore(h, field);
@@ -817,7 +925,7 @@ function recompute(){
   const T=tempFromArena(arena.score);
 
   // 軸ごとに「1着確率」を出して、割合で混ぜる。市場100%ならオッズの見込みと一致する。
-  const pK=softmax(horses.map(h=>h.fund),T);
+  const pK=softmax(horses.map(h=>h.fund), RACE._hasPast? FORM_T : T);
   const pO=softmax(horses.map(h=>h.occ),T);
   const pM=marketProbs(horses) || softmax(horses.map(h=>h.mkt),T);
   horses.forEach((h,i)=>{
@@ -881,6 +989,21 @@ function renderRank(horses, anaIdx, ctx){
   }).join("");
 }
 
+function pastHtml(h){
+  const f=h._form, e=escapeHtml, sg=x=>(x>0?"+":"")+x.toFixed(1);
+  const rows=(h.past||[]).slice(0,5).map((r,k)=>{
+    const sc=f.races[k];
+    return `<tr><td>${e(String(r.date||"").slice(5).replace("-","/"))}</td><td class="cls">${e(r.cls||"")}</td><td>${r.dist||""}m ${e(r.cond||"")}</td>
+      <td class="num">${r.rank?`<b>${r.rank}</b>/${r.field||"?"}`:e(r.rankNote||"-")}</td><td class="num">${r.pop?r.pop+"人":""}</td>
+      <td class="num">${typeof r.diff==="number"?r.diff.toFixed(1)+"秒":""}</td><td class="num">${r.last3f?r.last3f.toFixed(1):""}</td><td class="num">${e(r.pass||"")}</td>
+      <td class="num">${sc==null?"-":Math.round(sc)}</td></tr>`;
+  }).join("");
+  return `<div class="fbox wide"><div class="t">近5走（新しい順）と実力の点の内訳</div>
+    <div class="ptable"><table><thead><tr><th>日付</th><th>クラス</th><th>距離・馬場</th><th>着順</th><th>人気</th><th>勝ち馬と</th><th>上がり</th><th>通過</th><th>点</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="small">各走の点＝タイム差（1秒で−10）と着順＋クラスの上下 → 平均 <b>${f.base.toFixed(0)}</b>
+      ／ 上がり3F ${f.l3avg?f.l3avg.toFixed(1):"-"}（${sg(f.l3)}） ／ 脚質 ${e(f.style||"-")}（${sg(f.frontAdj)}）${f.restAdj?` ／ 休み明け ${f.rest}日（${f.restAdj}）`:""} → 実力 <b>${h.fund.toFixed(0)}</b></div></div>`;
+}
+
 function detailHtml(h, ctx, edgeTxt){
   const d=h.det;
   const etoTxt = d.eto? `${d.eto.kan}${d.eto.shi}（${d.eto.name}・${d.eto.gogyo}）× 日の支[${ctx.dayShiGogyo}] → 相性 <b>${d.etoScore}</b>`
@@ -889,6 +1012,7 @@ function detailHtml(h, ctx, edgeTxt){
   return `<p class="one">${escapeHtml(oneLine(d))}</p>
     <div class="tags">${finalTags(h)}</div>
     <div class="fgrid" style="margin-top:var(--s2)">
+    ${h._form? pastHtml(h) : ""}
     <div class="fbox"><div class="t">3つの軸の点と1着の見込み</div><div class="v">
       <span style="color:var(--kin)">実力 ${h.fund.toFixed(0)}点</span> ／ <span style="color:var(--mkt)">市場 ${h.mkt.toFixed(0)}点</span> ／ <span style="color:var(--occ)">占い ${h.occ.toFixed(0)}点</span>
       <div class="small">見込み：実力 ${pct(h.pK)}・市場 ${pct(h.pM)}・占い ${pct(h.pO)} → 混ぜて <b>${pct(h.plWin)}</b>（妙味 ${edgeTxt}ポイント）</div></div></div>
@@ -1419,6 +1543,7 @@ function loadData(opts){
         odds, pop,
         recent:toRecent(getField(h,["recent","recentfinishes","recentresults","kinso","近走","近5走","last5","着順","results","着順履歴"])),
         birthYear: birthYearFromSexAge(sexAge, raceYear),
+        past: toPast(h.past),
         scratched: isScratched(h)
       };
     });
