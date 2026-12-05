@@ -1,317 +1,449 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🔥 高知ファイナル 3連単ジェネレーター</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14161c">
+<title>高知ファイナル 3連単ジェネレーター</title>
 <style>
-  :root{
-    --bg:#0d0a16; --bg2:#17112a; --panel:#1b1536; --panel2:#221a45;
-    --gold:#e7c66b; --gold2:#f3dd9a; --txt:#ece8ff; --sub:#a89fd6;
-    --line:#3a3168; --good:#5fd6a0; --warn:#f0a35e; --bad:#e06b8b;
-    --fire:#ff7a3c; --fire2:#ffb347;
-    --kin:#7fd0ff; --mkt:#ffd54a; --occ:#ff9ad5;
-    --honmei:#ffd54a; --taikou:#7fd0ff; --tanana:#ff9ad5;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0; font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
-    background:radial-gradient(1200px 700px at 50% -200px,#3a1f2a,var(--bg)) fixed;
-    color:var(--txt); line-height:1.6; padding:0 0 80px;
-  }
-  header{
-    text-align:center; padding:26px 16px 16px;
-    background:linear-gradient(180deg,rgba(82,40,40,.55),transparent);
-    border-bottom:1px solid var(--line);
-  }
-  header h1{margin:0; font-size:28px; letter-spacing:.06em;
-    background:linear-gradient(90deg,var(--fire),var(--fire2),var(--gold));
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    text-shadow:0 0 26px rgba(255,122,60,.25);}
-  header .sub{color:var(--sub); font-size:13px; margin-top:6px;}
-  .wrap{max-width:1080px; margin:0 auto; padding:0 14px;}
-  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));
-    border:1px solid var(--line); border-radius:16px; padding:18px; margin-top:18px;
-    box-shadow:0 10px 40px rgba(0,0,0,.35);}
-  .card h2{margin:0 0 12px; font-size:16px; color:var(--gold2);
-    display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
-  .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center;}
-  textarea{width:100%; min-height:120px; resize:vertical; background:#120e26;
-    color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:12px;
-    font-family:"Consolas",monospace; font-size:13px;}
-  button{cursor:pointer; border:none; border-radius:10px; padding:10px 16px;
-    font-size:14px; font-weight:600; transition:.15s; color:#1a142e;
-    background:linear-gradient(180deg,var(--fire2),var(--fire)); }
-  button:hover{filter:brightness(1.08); transform:translateY(-1px);}
-  button.ghost{background:transparent; color:var(--gold2); border:1px solid var(--gold);}
-  button.ghost:hover{background:rgba(231,198,107,.12);}
-  button.sm{padding:7px 12px; font-size:13px;}
-  .hint{color:var(--sub); font-size:12px;}
-  label.fld{font-size:12px; color:var(--sub);}
-  input[type=date],input[type=text]{background:#120e26; color:var(--txt);
-    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:14px;}
+/* ===== hm-app-ui トークン（舞台テーマ・アクセント＝炎のオレンジ） ===== */
+:root{
+  --bg:#14161c; --soft:#1a1d24; --card:#1f232c;
+  --line:#2f3440; --line2:#4a5364;
+  --ink:#eceff4; --sub:#a9b0bd; --dim:#8a93a3;
+  --accent:#ff8a3d; --accent-ink:#1d0e04; --accent-bg:#3b2113; --accent-dk:#ffa463; --accent-text:#ff9b57;
+  --ok:#3fb950;  --ok-bg:#12301b;
+  --warn:#ffc53d;--warn-bg:#3a2e0c;
+  --ng:#ff6b6b;  --ng-bg:#3a1414;
+  /* 3軸の色（スライダーと内訳の数字だけに使う） */
+  --kin:#7fd0ff; --mkt:#ffd54a; --occ:#ff9ad5;
+  --r:14px; --r-sm:9px; --r-pill:999px; --r-check:4px;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  --shadow-up:0 2px 4px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.35);
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:40px;
+  --fs-xs:14px; --fs-sm:15px; --fs:16px; --fs-lg:18px; --fs-h2:22px; --fs-h1:30px; --fs-display:44px;
+  --lh:1.75; --lh-head:1.4; --lh-tight:1.2; --ls:.02em;
+  --tap:44px;
+  --f-body:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --f-head:"Zen Kaku Gothic New","BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+  --f-mono:ui-monospace,"BIZ UDGothic",Consolas,monospace;
+  --maxw:1040px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
 
-  /* 3軸スライダー */
-  .axes{display:flex; flex-direction:column; gap:10px; margin-top:4px;}
-  .axrow{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
-  .axrow .nm{min-width:160px; font-weight:700; font-size:14px;}
-  .axrow .nm.kin{color:var(--kin);} .axrow .nm.mkt{color:var(--mkt);} .axrow .nm.occ{color:var(--occ);}
-  .axrow input[type=range]{flex:1; min-width:200px;}
-  .axrow.kin input[type=range]{accent-color:var(--kin);}
-  .axrow.mkt input[type=range]{accent-color:var(--mkt);}
-  .axrow.occ input[type=range]{accent-color:var(--occ);}
-  .axrow .pct{min-width:74px; text-align:right; font-variant-numeric:tabular-nums; font-weight:700; font-size:14px;}
-  .preset{font-size:12px; color:var(--sub);}
+/* ===== 土台 ===== */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--f-body);font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls);color:var(--ink);background:var(--bg);
+  -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-head);font-weight:700;letter-spacing:.01em;line-height:var(--lh-head);margin:0}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+input,select,textarea{font-size:16px}
+a{color:var(--accent-text)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent-text);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
 
-  /* 点数 */
-  .ptchip{display:inline-block; padding:5px 13px; margin:2px; border-radius:20px;
-    border:1px solid var(--line); cursor:pointer; font-size:13px; color:var(--gold2);
-    background:#1b1542; transition:.12s;}
-  .ptchip:hover{filter:brightness(1.15);}
-  .ptchip.on{background:linear-gradient(180deg,var(--fire2),var(--fire));
-    color:#1a142e; border-color:var(--fire); font-weight:800;}
-  input[type=number]{background:#120e26; color:var(--txt); border:1px solid var(--line);
-    border-radius:8px; padding:8px 10px; font-size:14px;}
+/* ===== 表紙（題材らしさ：競馬場のコースの線） ===== */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:
+    repeating-radial-gradient(ellipse 120% 90% at 50% 135%,transparent 0 26px,rgba(255,138,61,.07) 26px 27px),
+    linear-gradient(180deg,#22170f,var(--bg))}
+.hero-in{max-width:var(--maxw);margin:0 auto;padding:var(--s5) var(--s4) var(--s5)}
+.kicker{display:inline-flex;align-items:center;gap:var(--s2);font-size:var(--fs-xs);font-weight:700;color:var(--accent-text);
+  letter-spacing:.08em;margin-bottom:var(--s2)}
+.kicker::before{content:"";width:22px;height:3px;border-radius:2px;background:var(--accent)}
+.hero h1{font-size:var(--fs-h1);font-weight:900;letter-spacing:.02em}
+.hero h1 .em{color:var(--accent-text)}
+.hero p{margin:var(--s2) 0 0;color:var(--sub);max-width:46em}
 
-  /* table */
-  table{width:100%; border-collapse:collapse; margin-top:6px;}
-  th,td{padding:9px 7px; text-align:center; border-bottom:1px solid var(--line); font-size:14px;}
-  th{color:var(--sub); font-weight:600; font-size:12px;}
-  tr.horse{cursor:pointer;}
-  tr.horse:hover{background:rgba(231,198,107,.06);}
-  .mark{font-weight:800; font-size:18px;}
-  .m-honmei{color:var(--honmei);} .m-taikou{color:var(--taikou);}
-  .m-tanana{color:#ffb56b;} .m-renka{color:#bda9ff;} .m-ana{color:var(--tanana);}
-  .uma{display:inline-flex; align-items:center; justify-content:center;
-    width:26px; height:26px; border-radius:6px; font-weight:800; color:#000; font-size:14px;}
-  .nm{text-align:left; font-weight:700; white-space:nowrap;}
-  #resultTable{min-width:680px;}
-  .bar{height:10px; border-radius:6px; background:#120e26; overflow:hidden; min-width:80px;}
-  .bar>i{display:block; height:100%; background:linear-gradient(90deg,var(--fire),var(--fire2));}
-  .scoretxt{font-variant-numeric:tabular-nums; font-weight:700;}
-  .small{font-size:12px; color:var(--sub);}
-  .detail{background:#140f2c;}
-  .detail td{text-align:left; padding:14px 16px;}
-  .fgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px;}
-  .fbox{background:#1b1540; border:1px solid var(--line); border-radius:10px; padding:10px 12px;}
-  .fbox .t{font-size:11px; color:var(--gold2); letter-spacing:.05em; margin-bottom:4px;}
-  .fbox .v{font-size:14px;}
-  .chip{display:inline-block; padding:1px 8px; border-radius:20px; font-size:11px;
-    border:1px solid var(--line); margin-left:4px;}
-  .swatch{display:inline-block; width:12px; height:12px; border-radius:3px;
-    vertical-align:-1px; margin-right:4px; border:1px solid rgba(255,255,255,.3);}
-  .edge{font-weight:800; font-variant-numeric:tabular-nums;}
-  .edge.plus{color:var(--good);} .edge.minus{color:var(--sub);}
+/* ===== 本文 ===== */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:var(--s5) var(--s4) var(--s6)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  padding:var(--s5);margin-bottom:var(--s4)}
+.card>h2{font-size:var(--fs-h2);margin-bottom:var(--s3);display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.stepno{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;flex:none;
+  background:var(--accent-bg);color:var(--accent-text);font-size:var(--fs-lg);font-weight:900}
+.lead{margin:0 0 var(--s4);color:var(--sub)}
+.sub{color:var(--sub)}
+.small{font-size:var(--fs-xs);color:var(--sub);line-height:1.6}
 
-  /* 3連単 */
-  .arena{font-size:11px; padding:2px 10px; border-radius:20px; border:1px solid var(--fire);
-    color:var(--fire2); margin-left:4px; vertical-align:2px;}
-  .pay77{font-size:11px; padding:2px 10px; border-radius:20px; border:1px solid var(--good);
-    color:var(--good); margin-left:4px; vertical-align:2px;}
-  .trif{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; margin-top:6px;}
-  .trif .tc{background:#1b1540; border:1px solid var(--line); border-radius:12px; padding:16px;}
-  .trif .tc.ai{border-color:var(--gold); box-shadow:inset 0 0 0 1px rgba(231,198,107,.18);}
-  .trif .tc.formation{border-color:var(--taikou); box-shadow:inset 0 0 0 1px rgba(127,208,255,.15);}
-  .trif .tc.box{border-color:var(--tanana); box-shadow:inset 0 0 0 1px rgba(255,154,213,.15);}
-  .trif .tc .ttl{font-weight:800; font-size:14px; margin-bottom:10px;}
-  .trif .tc.ai .ttl{color:var(--gold2);}
-  .trif .tc.formation .ttl{color:var(--taikou);} .trif .tc.box .ttl{color:var(--tanana);}
-  .trif .pts{font-size:20px; font-weight:800; color:var(--gold2); margin:10px 0 4px;}
-  .trif .ds{font-size:12px; color:var(--sub); line-height:1.6;}
-  .colrow{display:flex; gap:6px; align-items:center; margin:4px 0; flex-wrap:wrap;}
-  .colrow .lb{min-width:40px; color:var(--sub); font-size:12px; font-weight:700;}
-  .umn{display:inline-flex; align-items:center; justify-content:center; width:25px; height:25px;
-    border-radius:6px; font-weight:800; color:#000; font-size:13px;}
-  .combo{display:flex; align-items:center; gap:6px; padding:5px 4px; border-bottom:1px solid var(--line);
-    font-size:13px;}
-  .combo .rk{min-width:20px; color:var(--sub); font-size:11px;}
-  .combo .arw{color:var(--sub); font-weight:700;}
-  .combo .pp{margin-left:auto; font-variant-numeric:tabular-nums; color:var(--good); font-weight:700; font-size:12px;}
-  .combo .pay{font-variant-numeric:tabular-nums; color:var(--sub); font-size:11px; min-width:70px; text-align:right;}
-  .combolist{max-height:380px; overflow:auto; padding-right:4px;}
-  .combolist .combo:last-child{border-bottom:none;}
+/* 手順（1→2→3） */
+.how{list-style:none;margin:0 0 var(--s4);padding:0;display:grid;gap:var(--s2);counter-reset:how}
+.how li{counter-increment:how;display:flex;gap:var(--s3);align-items:flex-start;color:var(--sub)}
+.how li::before{content:counter(how);flex:none;width:26px;height:26px;margin-top:1px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--line2);background:var(--soft);font-size:var(--fs-xs);font-weight:700;color:var(--ink)}
+.how b{color:var(--ink)}
 
-  /* 🎲 運試しモード */
-  #luckCard{border-color:#5a3a7a; box-shadow:0 10px 40px rgba(120,60,160,.25);}
-  .luckbtn{font-size:16px; padding:13px 26px;
-    background:linear-gradient(180deg,#c89bff,#8b5cf6); color:#fff;}
-  .luckbox{display:flex; flex-direction:column; gap:8px; margin-top:16px; align-items:center; min-height:44px;}
-  .luckrow{display:flex; align-items:center; gap:9px; font-size:18px;}
-  .luckrow .umn{width:36px; height:36px; font-size:17px; box-shadow:0 3px 10px rgba(0,0,0,.4);}
-  .luckrow .arw{color:var(--sub); font-weight:700;}
-  .luckrow .rk{color:var(--sub); font-size:12px; min-width:18px; text-align:right;}
-  .luckrow.rolling{opacity:.5; filter:blur(.4px);}
-  @keyframes luckpop{0%{transform:scale(.6);opacity:0;}60%{transform:scale(1.12);}100%{transform:scale(1);opacity:1;}}
-  .luckrow.settled .umn{animation:luckpop .4s ease both;}
-  .luckfortune{text-align:center; margin-top:16px; color:var(--gold2); font-size:13px;}
+/* ボタン */
+.btn{min-height:var(--tap);line-height:var(--lh-tight);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
+  padding:0 18px;border-radius:var(--r-sm);border:1px solid var(--line2);background:var(--card);
+  font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink);
+  transition:background .15s var(--ease),border-color .15s var(--ease),transform .1s var(--ease)}
+.btn:hover{border-color:var(--accent-text);background:var(--accent-bg)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-dk);border-color:var(--accent-dk)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent-text)}
+.btn.ghost:hover{background:var(--accent-bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.big{min-height:56px;font-size:var(--fs-lg);padding:0 28px}
+.btn svg{width:20px;height:20px;flex:none}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}
+.actions{display:grid;grid-template-columns:1fr auto;gap:var(--s3);align-items:center;margin-top:var(--s3)}
+.actions .btn.primary{width:100%}
+.minor{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}
 
-  /* ===== スマホ最適化 ===== */
-  @media (max-width:640px){
-    header{padding:18px 12px 12px;}
-    header h1{font-size:21px;}
-    header .sub{font-size:12px;}
-    .wrap{padding:0 8px;}
-    .card{padding:13px; border-radius:13px; margin-top:13px;}
-    .card h2{font-size:15px;}
-    .axrow .nm{min-width:118px; font-size:13px;}
-    .axrow input[type=range]{min-width:130px;}
-    .axrow .pct{min-width:50px;}
-    .ptchip{padding:8px 15px; font-size:14px;}     /* 指で押しやすく */
-    button.sm{padding:9px 13px;}
-    .trif{grid-template-columns:1fr;}              /* 3案を縦積み */
-    /* ③ランキング表 → 1頭1カードに変形 */
-    #resultTable{min-width:0;}
-    #resultTable thead{display:none;}
-    #resultTable, #resultTable tbody{display:block; width:100%;}
-    #resultTable tr.horse{display:block; border:1px solid var(--line);
-      border-radius:12px; margin:11px 0; padding:7px 13px 11px; background:#1b1540;}
-    #resultTable tr.horse:hover{background:#1b1540;}
-    #resultTable tr.horse td{display:flex; justify-content:space-between; align-items:center;
-      gap:12px; border:none; text-align:right; padding:5px 0;}
-    #resultTable tr.horse td::before{content:attr(data-l); color:var(--sub);
-      font-size:11px; font-weight:700; text-align:left; white-space:nowrap; flex:0 0 auto;}
-    #resultTable tr.horse td.nm{font-size:16px; padding-top:2px;}
-    #resultTable tr.horse td.nm .small{font-size:12px;}
-    #resultTable tr.horse td:last-child{align-items:flex-start; text-align:right;}
-    #resultTable tr.detail{display:block;}
-    #resultTable tr.detail td{display:block; width:100%; padding:11px 4px;}
-    .fgrid{grid-template-columns:1fr;}
-  }
+/* 切りかえ */
+.seg{display:inline-flex;flex-wrap:wrap;gap:var(--s1);padding:3px;background:var(--soft);border:1px solid var(--line2);border-radius:calc(var(--r-sm) + 3px)}
+.seg button{min-height:var(--tap);min-width:var(--tap);padding:0 14px;border:0;border-radius:var(--r-sm);background:transparent;cursor:pointer;color:var(--sub);font-weight:700}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 
-  .hidden{display:none;}
-  .foot{text-align:center; color:var(--sub); font-size:12px; margin-top:26px;}
-  .toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
-    background:var(--fire); color:#1a142e; padding:10px 18px; border-radius:10px;
-    font-weight:700; box-shadow:0 8px 24px rgba(0,0,0,.4); opacity:0; pointer-events:none;
-    transition:.3s;}
-  .toast.show{opacity:1;}
-  .tarot .up{color:var(--good);} .tarot .rev{color:var(--bad);}
-  .err{color:var(--bad); font-size:13px; margin-top:8px; white-space:pre-wrap;}
-  details.prompt summary{cursor:pointer; color:var(--gold2); font-size:13px;}
-  pre.code{background:#0c0920; border:1px solid var(--line); border-radius:10px;
-    padding:12px; font-size:12px; overflow:auto; max-height:280px; color:#cdd6ff;}
+/* 入力欄 */
+.field{display:grid;gap:6px;margin-bottom:var(--s4)}
+.field>label,.field>.lbl{font-weight:700}
+.field .help{font-size:var(--fs-sm);color:var(--sub);margin:0}
+.field input,.field textarea{min-height:var(--tap);padding:10px 12px;border:1px solid var(--line2);
+  border-radius:var(--r-sm);background:var(--soft);width:100%}
+.field textarea{min-height:130px;resize:vertical;line-height:1.6;font-family:var(--f-mono);font-size:var(--fs-sm)}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent-text);background:var(--card);box-shadow:0 0 0 3px var(--accent-bg)}
+.field.err textarea{border-color:var(--ng)}
+input[type=date]{color-scheme:dark}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 var(--s4)}
+@media (max-width:700px){ .fields{grid-template-columns:repeat(2,minmax(0,1fr))} .fields .wide{grid-column:1/-1} .fields .wide input{max-width:240px} }
+.inline{display:flex;align-items:center;gap:var(--s2)}
+.inline input{max-width:120px}
+
+/* 折りたたみ */
+details.more{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--soft);margin-top:var(--s3)}
+details.more>summary{min-height:var(--tap);display:flex;align-items:center;gap:var(--s2);padding:0 var(--s3);cursor:pointer;font-weight:700;color:var(--sub);list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▸";color:var(--accent-text);transition:transform .15s var(--ease)}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more .in{padding:0 var(--s3) var(--s3)}
+pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s3);margin:0 0 var(--s3);
+  font-family:var(--f-mono);font-size:var(--fs-xs);line-height:1.6;overflow:auto;max-height:260px;white-space:pre-wrap}
+
+/* お知らせ・エラー */
+.note{display:block;margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-sm);border-left:4px solid;font-size:var(--fs-sm)}
+.note.ok{background:var(--ok-bg);border-color:var(--ok)}
+.note.warn{background:var(--warn-bg);border-color:var(--warn)}
+.note.info{background:var(--accent-bg);border-color:var(--accent-text)}
+.note ul{margin:var(--s1) 0 0;padding-left:1.2em}
+.note b.h{display:block}
+.err-summary{border:3px solid var(--ng);border-radius:var(--r-sm);padding:var(--s3) var(--s4);margin:0 0 var(--s3);background:var(--ng-bg)}
+.err-summary h3{font-size:var(--fs-lg);color:var(--ng);margin-bottom:var(--s1)}
+.err-summary ul{margin:0;padding-left:1.2em;white-space:pre-wrap}
+
+/* バッジ */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:1px 10px;border-radius:var(--r-pill);
+  font-size:var(--fs-xs);font-weight:700;background:var(--soft);border:1px solid var(--line2);color:var(--sub);line-height:1.6;margin:2px 4px 2px 0}
+.chip.ok{border-color:var(--ok);color:var(--ok)}
+.chip.ng{border-color:var(--ng);color:var(--ng)}
+.chip.warn{border-color:var(--warn);color:var(--warn)}
+.chip.accent{background:var(--accent-bg);border-color:transparent;color:var(--accent-text)}
+
+/* ===== ② 条件 ===== */
+.grp{padding-top:var(--s4);margin-top:var(--s4);border-top:1px solid var(--line)}
+.grp:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.grp h3{font-size:var(--fs-lg);margin-bottom:var(--s2)}
+.axes{display:grid;gap:var(--s2)}
+.ax{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:var(--s3)}
+.ax label{font-weight:700;display:flex;align-items:center;gap:var(--s2)}
+.ax label::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.ax .pct{font-weight:900;font-size:var(--fs-lg);min-width:3.2em;text-align:right}
+.ax input[type=range]{grid-column:1/-1;width:100%;height:var(--tap);margin:0;accent-color:var(--c);cursor:pointer}
+.ax.kin{--c:var(--kin)} .ax.mkt{--c:var(--mkt)} .ax.occ{--c:var(--occ)}
+.cond{display:grid;gap:var(--s3)}
+.cond .lbl{font-weight:700;display:block;margin-bottom:var(--s1)}
+
+/* ===== ③ 買い目 ===== */
+.empty{text-align:center;color:var(--sub);border:2px dashed var(--line2);background:transparent;box-shadow:none;padding:var(--s5) var(--s4)}
+.empty p{margin:0 0 var(--s3)}
+.empty b{color:var(--ink)}
+.arena-wrap{min-width:220px}
+.arena-bar{position:relative;height:8px;border-radius:4px;margin-top:var(--s2);
+  background:linear-gradient(90deg,var(--line2) 0 52%,#6b4a2a 52% 78%,#8a3f1c 78%)}
+.arena-bar i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--accent-text);transform:translateX(-2px);left:0}
+.arena-scale{display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--sub);margin-top:2px}
+.result-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s3) var(--s5);margin-bottom:var(--s4)}
+.result-head h2{font-size:var(--fs-h2)}
+.race-name{color:var(--sub);font-size:var(--fs-sm);margin-top:2px}
+.arena{display:flex;align-items:baseline;gap:var(--s2)}
+.arena .lb{font-size:var(--fs-sm);color:var(--sub);font-weight:700}
+.arena .val{font-family:var(--f-head);font-size:var(--fs-display);font-weight:900;line-height:1;color:var(--accent-text)}
+.arena .tx{font-weight:700}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--s4)}
+.plan{background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);display:flex;flex-direction:column;gap:var(--s2)}
+.plan.main{border-color:var(--accent-text)}
+.plan h3{font-size:var(--fs-lg);display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.plan .what{margin:0;color:var(--sub);font-size:var(--fs-sm);line-height:1.6}
+.figs{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:var(--s1) var(--s4);margin:var(--s1) 0}
+.fig .v{white-space:nowrap}
+.fig .k{display:block;font-size:var(--fs-xs);color:var(--sub)}
+.fig .v{font-size:var(--fs-h2);white-space:nowrap;font-weight:900;line-height:1.2}
+.fig .v small{font-size:var(--fs-sm);font-weight:700;margin-left:2px}
+.gap{font-size:var(--fs-xs);color:var(--warn);margin:0}
+.colrow{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;margin:2px 0}
+.colrow .lb{min-width:3.2em;color:var(--sub);font-size:var(--fs-sm);font-weight:700}
+.umn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;
+  font-weight:900;font-size:var(--fs-sm);flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.combolist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.plan details.more{margin-top:0}
+.combo{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
+.combo .rk{min-width:2em;color:var(--sub);font-size:var(--fs-xs);text-align:right;margin-right:2px}
+.combo .arw{color:var(--sub);font-weight:700}
+.combo .vals{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.3;text-align:right}
+.combo .pp{font-weight:700}
+.combo .pay{color:var(--sub);font-size:var(--fs-xs);white-space:nowrap}
+.plan .btn{margin-top:auto;align-self:flex-start}
+.caution{margin:var(--s4) 0 0}
+
+/* ===== ④ ランキング ===== */
+.rk-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.rk-row,.rk-head{display:grid;grid-template-columns:34px 34px minmax(0,1fr) 150px 52px 52px 52px 52px;align-items:center;gap:var(--s2)}
+.rk-head{padding:0 var(--s3);font-size:var(--fs-xs);color:var(--sub);font-weight:700}
+.rk-head span:nth-child(n+4){text-align:right}
+.rk-row{width:100%;min-height:52px;padding:var(--s2) var(--s3);background:var(--soft);border:1px solid var(--line);border-radius:var(--r-sm);
+  text-align:left;cursor:pointer;color:var(--ink)}
+.rk-row:hover{border-color:var(--line2)}
+.rk-row[aria-expanded="true"]{border-color:var(--accent-text);border-bottom-left-radius:0;border-bottom-right-radius:0}
+.mark{font-size:20px;font-weight:900;text-align:center;line-height:1}
+.m-honmei,.m-ana{color:var(--accent-text)}.m-taikou,.m-tanana{color:var(--ink)}.m-renka{color:var(--sub)}
+.rk-name{min-width:0}
+.rk-name b{display:block;font-size:var(--fs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw{white-space:nowrap}
+.rk-name small{display:block;font-size:var(--fs-xs);color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-prob{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--s2)}
+.rk-prob b{font-size:var(--fs);min-width:3.6em;text-align:right}
+.meter{height:8px;border-radius:4px;background:var(--bg);overflow:hidden}
+.meter>i{display:block;height:100%;background:var(--accent)}
+.rk-x{text-align:right;font-weight:700}
+.rk-x.kin{color:var(--kin)}.rk-x.mkt{color:var(--mkt)}.rk-x.occ{color:var(--occ)}
+.edge.plus{color:var(--ok)}
+.tags{margin-top:var(--s1)}
+.detail{border:1px solid var(--accent-text);border-top:0;border-radius:0 0 var(--r-sm) var(--r-sm);background:var(--bg);padding:var(--s3)}
+.detail .one{margin:0 0 var(--s3)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--s2)}
+.fbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s2) var(--s3)}
+.fbox .t{font-size:var(--fs-xs);color:var(--accent-text);font-weight:700}
+.fbox .v{font-size:var(--fs-sm)}
+.fbox .small b{color:var(--ink)}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(255,255,255,.35)}
+.up{color:var(--ok)} .rev{color:var(--ng)}
+
+/* ===== ⑤ 運試し ===== */
+.luckbox{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s4);align-items:center}
+.luckbox:empty{display:none}
+.luckrow{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-lg)}
+.luckrow .umn{width:40px;height:40px;font-size:var(--fs-lg)}
+.luckrow .arw{color:var(--sub);font-weight:700}
+.luckrow .rk{color:var(--sub);font-size:var(--fs-xs);min-width:1.5em;text-align:right}
+.luckrow.rolling{opacity:.5}
+@keyframes luckpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.luckrow.settled .umn{animation:luckpop .4s var(--ease) both}
+.luckfortune{text-align:center;margin-top:var(--s3);color:var(--sub);font-size:var(--fs-sm)}
+
+/* ===== 下の知らせ・買い目へ ===== */
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-20px);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:var(--s3);max-width:calc(100% - 32px);
+  background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:var(--r-pill);font-weight:700;
+  box-shadow:var(--shadow-up);transition:opacity .2s var(--ease),transform .2s var(--ease);z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast .btn{min-height:40px;background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.jump{position:fixed;right:16px;bottom:16px;z-index:40;box-shadow:var(--shadow-up)}
+.foot{text-align:center;color:var(--sub);font-size:var(--fs-xs);margin-top:var(--s5)}
+.foot img{height:44px;border-radius:8px;margin-top:var(--s3)}
+
+/* ===== 小さい画面 ===== */
+@media (max-width:700px){
+  .hero-in{padding:var(--s4) var(--s4)}
+  .hero h1{font-size:26px}
+  .wrap{padding:var(--s4) var(--s2) var(--s6)}
+  .card{padding:var(--s4)}
+  .card>h2{font-size:20px}
+  .arena .val{font-size:40px}
+  .plans{grid-template-columns:minmax(0,1fr)}
+  .rk-head{display:none}
+  .rk-row{grid-template-columns:28px 32px minmax(0,1fr) 64px}
+  .rk-row .meter,.rk-row .rk-x{display:none}
+  .rk-prob{grid-template-columns:1fr}
+  .rk-name small{white-space:normal}
+  .actions{grid-template-columns:1fr}
+  .figs{gap:var(--s1) var(--s4)}
+}
+@media (min-width:701px){ .jump{display:none} }
 </style>
 </head>
 <body>
-<header>
-  <h1>🔥 高知ファイナル 3連単ジェネレーター 🐎</h1>
-  <div class="sub">一発逆転ファイナルレース専用 ｜ AI確率（Plackett-Luce）× 風水・タロットで3連単を生成</div>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="kicker">高知競馬 一発逆転ファイナルレース</div>
+    <h1>出馬表を貼って、<span class="em">3連単の買い目</span>を出す</h1>
+    <p>AIの確率に、オッズ（市場）と占い（風水・タロットほか）を好きな割合で混ぜて、買い目を3つの型で出します。自分用の遊びの予想です。馬券は余裕資金で。</p>
+  </div>
 </header>
 
-<div class="wrap">
+<main class="wrap">
 
-  <!-- ① 入力 -->
-  <div class="card">
-    <h2>① 出馬表データ入力（BATでJSON抽出 → 貼り付け）</h2>
-    <details class="prompt">
-      <summary>📋 スクショからAIにJSON化させるプロンプトを開く</summary>
-      <p class="hint" style="margin:8px 0;">BATが使えない時の保険。出馬表スクショと一緒にAIへ渡すとJSONが返ります。</p>
-      <pre class="code" id="aiPrompt"></pre>
-      <button class="ghost sm" onclick="copyPrompt()">プロンプトをコピー</button>
+  <!-- ① 出馬表 -->
+  <section class="card" id="inCard" aria-labelledby="inTitle">
+    <h2 id="inTitle"><span class="stepno" aria-hidden="true">1</span>出馬表を貼る</h2>
+    <ol class="how">
+      <li><span><b>出馬表をスクショ</b>して、AIアプリに送る（下の「プロンプトをコピー」も一緒に）。</span></li>
+      <li><span><b>AIの返事をそのまま</b>下の欄に貼る（前後に説明文が付いていても大丈夫）。</span></li>
+      <li><span><b>「買い目を出す」</b>を押す。貼ったデータと設定はこの端末に残ります。</span></li>
+    </ol>
+    <div id="errBox" class="err-summary" role="alert" tabindex="-1" hidden>
+      <h3>読み取れませんでした</h3>
+      <ul id="errList"></ul>
+    </div>
+    <div class="field" id="jsonField">
+      <label for="jsonInput">出馬表のデータ（AIの返事）</label>
+      <textarea id="jsonInput" spellcheck="false" placeholder='{ "race": {...}, "horses": [ {"num":1, "name":"…", "odds":3.2 …} ] }'></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" id="goBtn" type="button">買い目を出す</button>
+      <button class="btn" id="pasteBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>
+        貼り付けて出す</button>
+    </div>
+    <div class="minor">
+      <button class="btn" id="copyPromptBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+        AI用プロンプトをコピー</button>
+      <button class="btn ghost" id="sampleBtn" type="button">サンプルで試す</button>
+      <button class="btn ghost" id="clearBtn" type="button">消す</button>
+    </div>
+    <details class="more">
+      <summary>AIに送るプロンプトの中身を見る</summary>
+      <div class="in">
+        <p class="small" style="margin:0 0 var(--s2)">出馬表のスクショと一緒にAIへ送ると、このアプリが読める形で返ってきます。PCなら「出馬表をJSON化.bat」の出力をそのまま貼っても使えます。</p>
+        <pre class="code" id="aiPrompt"></pre>
+      </div>
     </details>
-    <p class="hint" style="margin:0 0 8px;">📱 <b>スマホ：</b>出馬表をスクショ → AIアプリに「スクショ＋下のプロンプト」→ 返ったJSONを貼付（前後に説明文が付いてもOK）。馬場は出馬表の表記（例：不良）に合わせて②で選択。</p>
-    <textarea id="jsonInput" placeholder="ここに出馬表JSONを貼り付け…（スマホ＝スクショ→AI／PC＝出馬表をJSON化.bat の出力）"></textarea>
-    <div class="row" style="margin-top:10px;">
-      <button onclick="loadData()">🔥 買い目を生成</button>
-      <button class="ghost" onclick="copyPrompt()">📋 AI用プロンプトをコピー</button>
-      <button class="ghost" onclick="loadSample()">サンプル（高知ファイナル想定）</button>
-      <button class="ghost" onclick="clearAll()">クリア</button>
-    </div>
-    <div class="err" id="errBox"></div>
-  </div>
+    <div id="reportBox" class="note ok" role="status" hidden></div>
+    <div id="warnBox" class="note warn" hidden></div>
+  </section>
 
-  <!-- ② 設定 -->
-  <div class="card" id="cfgCard">
-    <h2>② 配合を調整（3軸）＆ 点数指定</h2>
-    <div class="axes">
-      <div class="axrow kin">
-        <span class="nm kin">🧠 ガチ実力（近走＋高知補正）</span>
-        <input type="range" id="sKin" min="0" max="100" value="25" oninput="onAxes()">
-        <span class="pct" id="pKin">25%</span>
-      </div>
-      <div class="axrow mkt">
-        <span class="nm mkt">💹 市場（オッズ・人気）</span>
-        <input type="range" id="sMkt" min="0" max="100" value="40" oninput="onAxes()">
-        <span class="pct" id="pMkt">40%</span>
-      </div>
-      <div class="axrow occ">
-        <span class="nm occ">🔮 オカルト（風水・タロット）</span>
-        <input type="range" id="sOcc" min="0" max="100" value="35" oninput="onAxes()">
-        <span class="pct" id="pOcc">35%</span>
-      </div>
-    </div>
-    <div class="row" style="margin-top:8px; justify-content:space-between;">
-      <span class="preset">推奨：ファイナルは能力差が圧縮 → 市場やや重め。プリセット：
-        <button class="ghost sm" onclick="setAxes(25,40,35)">バランス</button>
-        <button class="ghost sm" onclick="setAxes(40,45,15)">ガチ寄り</button>
-        <button class="ghost sm" onclick="setAxes(10,30,60)">オカルト寄り</button>
-      </span>
-      <label class="fld">開催日（占いの基準）：
-        <input type="date" id="raceDate" onchange="recompute()">
-      </label>
-    </div>
-    <div class="row" style="gap:8px; align-items:center; margin-top:12px;">
-      <span class="fld">3連単の点数：</span>
-      <span id="ptChips"></span>
-      <input type="number" id="trifPts" min="3" max="300" value="30" style="width:78px;" oninput="onPtsInput()">
-      <span class="fld">点</span>
-    </div>
-    <div class="row" style="gap:8px; align-items:center; margin-top:14px; border-top:1px solid var(--line); padding-top:13px;">
-      <span class="fld">☁ 天気：</span><span id="wxChips"></span>
-      <span class="fld" style="margin-left:10px;">🏇 馬場：</span><span id="trkChips"></span>
-      <button class="ghost sm" onclick="fetchWeather()" id="wxBtn" style="margin-left:6px;">☁ 高知の天気を自動取得</button>
-    </div>
-    <div class="hint" id="wxHint" style="margin-top:6px;">未指定なら従来どおり（馬場=良）。雨・道悪は荒れ指数↑＆オカルトに天候五行を加味します（馬場のガチ補正は推測ベース）。</div>
-  </div>
+  <!-- ② 条件 -->
+  <section class="card" id="cfgCard" aria-labelledby="cfgTitle">
+    <h2 id="cfgTitle"><span class="stepno" aria-hidden="true">2</span>条件を決める</h2>
+    <p class="lead">変えるとすぐ買い目に反映されます。</p>
 
-  <!-- ③ ランキング -->
-  <div class="card hidden" id="resultCard">
-    <h2 id="raceTitle">③ 潜在強さランキング</h2>
-    <div style="overflow:auto;">
-      <table id="resultTable">
-        <thead><tr>
-          <th>印</th><th>馬番</th><th>馬名</th>
-          <th>1着確率<br>(AI)</th>
-          <th style="color:var(--kin)">実力</th>
-          <th style="color:var(--mkt)">市場</th>
-          <th style="color:var(--occ)">占い</th>
-          <th>妙味</th><th>ひとこと</th>
-        </tr></thead>
-        <tbody id="resultBody"></tbody>
-      </table>
+    <div class="grp">
+      <h3>何を信じるか（3つの割合）</h3>
+      <div class="axes">
+        <div class="ax kin"><label for="sKin">ガチ実力（近走＋高知の補正）</label><span class="pct num" id="pKin">25%</span>
+          <input type="range" id="sKin" min="0" max="100" step="5" value="25"></div>
+        <div class="ax mkt"><label for="sMkt">市場（オッズ・人気）</label><span class="pct num" id="pMkt">40%</span>
+          <input type="range" id="sMkt" min="0" max="100" step="5" value="40"></div>
+        <div class="ax occ"><label for="sOcc">オカルト（風水・タロットほか）</label><span class="pct num" id="pOcc">35%</span>
+          <input type="range" id="sOcc" min="0" max="100" step="5" value="35"></div>
+      </div>
+      <div class="row" style="margin-top:var(--s2)">
+        <span class="small">おまかせ：</span>
+        <div class="seg" id="presetSeg" role="group" aria-label="割合のおまかせ">
+          <button type="button" data-w="25,40,35">バランス</button>
+          <button type="button" data-w="40,45,15">ガチ寄り</button>
+          <button type="button" data-w="10,30,60">オカルト寄り</button>
+        </div>
+      </div>
+      <p class="small" style="margin:var(--s2) 0 0">ファイナルは近4走勝ちなしの馬がそろい、能力差が小さめ。迷ったら市場をやや重めに。</p>
     </div>
-    <p class="small" style="margin-top:8px;">「妙味」＝人気順位−AI順位。プラスほど“市場より高く評価＝過小評価の穴”。行クリックで占い詳細（五行・干支・星座・タロット）。</p>
-  </div>
 
-  <!-- ④ 3連単 -->
-  <div class="card hidden" id="trifCard">
-    <h2>④ 🔥 一発逆転 3連単
-      <span class="arena" id="arenaBadge"></span>
-      <span class="arena" id="condBadge" style="border-color:var(--kin);color:var(--kin);display:none;"></span>
-      <span class="pay77" id="pay77Badge">高知ファイナル 払戻率77%</span>
-    </h2>
-    <div id="trifBox"></div>
-    <p class="small" style="margin-top:12px;">⚠️ ファイナルは万馬券がほぼ確実な難解レース。「理論配当」はAI確率の逆数＝回収にこれ以上のオッズが必要、という目安。実際の三連単オッズと見比べて、上回るものを買うのがコツ。余裕資金で。</p>
-  </div>
+    <div class="grp">
+      <h3>何点買うか</h3>
+      <div class="row">
+        <div class="seg" id="ptSeg" role="group" aria-label="3連単の点数"></div>
+      </div>
+      <div class="fields" style="margin-top:var(--s3)">
+        <div class="field"><label for="trifPts">点数（3〜300点）</label>
+          <div class="inline"><input type="number" id="trifPts" min="3" max="300" step="1" value="30" inputmode="numeric"><span>点</span></div></div>
+        <div class="field"><label for="stake">1点の金額</label>
+          <div class="inline"><input type="number" id="stake" min="100" max="100000" step="100" value="100" inputmode="numeric"><span>円</span></div></div>
+        <div class="field wide"><label for="raceDate">開催日（占いと天気の基準）</label>
+          <input type="date" id="raceDate"></div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <h3>天気と馬場</h3>
+      <div class="cond">
+        <div><span class="lbl" id="wxLbl">天気</span><div class="seg" id="wxSeg" role="group" aria-labelledby="wxLbl"></div></div>
+        <div><span class="lbl" id="trkLbl">馬場（出馬表の表記に合わせる）</span><div class="seg" id="trkSeg" role="group" aria-labelledby="trkLbl"></div></div>
+        <div class="row">
+          <button class="btn" id="wxBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H8a5 5 0 1 1 1.3-9.8A6 6 0 0 1 21 11.5 3.5 3.5 0 0 1 17.5 19z"/></svg>
+            高知の天気を取得</button>
+          <button class="btn ghost" id="wxUndoBtn" type="button" hidden>取得前に戻す</button>
+        </div>
+      </div>
+      <p class="small" id="wxHint" role="status" style="margin:var(--s2) 0 0">雨・道悪は荒れ指数が上がり、占いに天気の五行が加わります（馬場の補正は推測です）。</p>
+    </div>
+  </section>
+
+  <section class="card empty" id="emptyCard">
+    <h2 class="sr">3連単の買い目</h2>
+    <p><b>ここに3連単の買い目が出ます。</b><br>出馬表を貼って「買い目を出す」を押すと、AI本線・軸フォーメーション・荒れボックスの3つの型で出ます。</p>
+    <button class="btn" type="button" onclick="loadSample()">サンプルで試す</button>
+  </section>
+
+  <!-- ③ 買い目 -->
+  <section class="card" id="trifCard" aria-labelledby="trifTitle" hidden>
+    <div class="result-head">
+      <div>
+        <h2 id="trifTitle"><span class="stepno" aria-hidden="true">3</span> 3連単の買い目</h2>
+        <div class="race-name" id="raceName"></div>
+        <div id="condChips" style="margin-top:var(--s1)"></div>
+      </div>
+      <div class="arena-wrap">
+        <div class="arena" aria-live="polite"><span class="lb">荒れ指数</span><span class="val num" id="arenaVal">--</span><span class="tx" id="arenaTx"></span></div>
+        <div class="arena-bar" aria-hidden="true"><i id="arenaBarPin"></i></div>
+        <div class="arena-scale" aria-hidden="true"><span>堅い</span><span>波乱</span><span>大波乱</span></div>
+      </div>
+    </div>
+    <div class="note warn" id="trifWarn" hidden style="margin:0 0 var(--s4)"></div>
+    <div class="plans" id="plans"></div>
+    <p class="small caution">「分岐」＝AIの確率が正しいとしたときに損をしない最低のオッズ（確率の逆数）。あくまで目安で、確率そのものが外れることもあります。高知の3連単は払戻率77%なので、ふつうはこれより低いオッズが付きます。分岐を上回るオッズの組だけ拾うのも手です。</p>
+  </section>
+
+  <!-- ④ ランキング -->
+  <section class="card" id="rankCard" aria-labelledby="rankTitle" hidden>
+    <h2 id="rankTitle"><span class="stepno" aria-hidden="true">4</span>馬ごとの見立て</h2>
+    <p class="lead">押すと内訳（実力・市場・占いの点と、五行・干支・星座・タロット）が開きます。「妙味」＝AIの1着確率−オッズから見た見込み（ポイント）。プラスほど、市場より高く見ている馬です。</p>
+    <div class="rk-head" aria-hidden="true"><span>印</span><span>馬番</span><span>馬名</span><span>1着確率（AI）</span><span>実力</span><span>市場</span><span>占い</span><span>妙味</span></div>
+    <ul class="rk-list" id="rankList"></ul>
+  </section>
 
   <!-- ⑤ 運試し -->
-  <div class="card" id="luckCard">
-    <h2>⑤ 🎲 運試し ─ ランダム3連単（己の運で引き寄せる）</h2>
-    <p class="small" style="margin-top:-4px;">分析は一切なし。サイコロと同じ完全ランダム。「何も考えず買った1点が払戻37万」を信じる人のためのモード。クリックして、無心で引け。</p>
-    <div class="row" style="gap:14px; align-items:center; margin-top:6px;">
-      <label class="fld">頭数 <input type="number" id="luckHeads" min="3" max="18" value="12" style="width:70px;"></label>
-      <label class="fld">生成点数 <input type="number" id="luckCount" min="1" max="20" value="1" style="width:70px;"></label>
-      <button class="luckbtn" id="luckBtn" onclick="rollLuck()">🎲 運命を引き寄せる</button>
-      <button class="ghost sm" id="luckCopyBtn" onclick="copyLuck()" style="display:none;">買い目をコピー</button>
+  <section class="card" id="luckCard" aria-labelledby="luckTitle">
+    <h2 id="luckTitle">運試し：完全ランダムの3連単</h2>
+    <p class="lead">分析は一切なし。サイコロと同じ完全ランダムです。「何も考えずに買った1点が払戻37万」を信じる人のためのおまけ。</p>
+    <div class="fields" style="max-width:420px">
+      <div class="field"><label for="luckHeads">頭数（出馬表を読んだら、その馬番から引きます）</label><input type="number" id="luckHeads" min="3" max="18" value="12" inputmode="numeric"></div>
+      <div class="field"><label for="luckCount">何点引くか</label><input type="number" id="luckCount" min="1" max="20" value="1" inputmode="numeric"></div>
     </div>
-    <div class="luckbox" id="luckResult"></div>
+    <div class="row">
+      <button class="btn" id="luckBtn" type="button">サイコロを振る</button>
+      <button class="btn ghost" id="luckCopyBtn" type="button" hidden>引いた買い目をコピー</button>
+    </div>
+    <div class="luckbox" id="luckResult" aria-live="polite"></div>
     <div class="luckfortune" id="luckFortune"></div>
-  </div>
+  </section>
 
-  <div class="foot">高知ファイナル3連単ジェネレーター ｜ オフライン単一HTML ｜ Plackett-Luce × 五行・言霊・タロット・干支・星座 ＋ 運試し</div>
-</div>
+  <footer class="foot">
+    高知ファイナル3連単ジェネレーター ｜ 計算はこの端末の中だけ（天気の取得だけネットを使います）
+    <div><img src="hm-works-logo.jpg" alt="H.M Works" onerror="this.style.display='none'"></div>
+  </footer>
+</main>
 
-<div class="toast" id="toast"></div>
+<a href="#trifCard" class="btn primary jump" id="jumpBtn" hidden>買い目へ ↓</a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* ============================================================
@@ -481,17 +613,15 @@ function seizaDaily(dateStr, seiza){
 /* ============================================================
    3軸スコア（①実力 ②市場 ③オカルト）
    ============================================================ */
-/* 高知ファイナル特化データ（部分一致で判定） */
 const FINAL_JOCKEYS=["妹尾","多田羅","濱尚","塚本雄","上田将","井上瑛"]; // ファイナル巧者
 const OVERHEAT_JOCKEYS=["赤岡","宮川実"];                               // 過剰人気しやすい
 const FORM_COMPRESS=0.5; // 近走の効きを圧縮（全馬「近4走勝ちなし」が出走条件のため）
 
-/* ---- 天気・馬場（現地反映） ---- */
-// 天気→五行（晴=火/曇=土/雨=水）＋荒れ加点。馬場→枠バイアス（道悪は内ラチ前残り想定）＋荒れ加点。すべて推測ベース。
+/* ---- 天気・馬場（すべて推測ベース） ---- */
 const WEATHER_INFO={
-  "晴":{gogyo:"火", emoji:"☀️", arena:0},
-  "曇":{gogyo:"土", emoji:"☁️", arena:1},
-  "雨":{gogyo:"水", emoji:"🌧️", arena:5}
+  "晴":{gogyo:"火", arena:0},
+  "曇":{gogyo:"土", arena:1},
+  "雨":{gogyo:"水", arena:5}
 };
 const TRACK_INFO={
   "良":  {arena:0, bias:{1:-2, 8:-1}},  // 通常：最内は砂深でやや不利
@@ -499,12 +629,11 @@ const TRACK_INFO={
   "重":  {arena:5, bias:{1: 1, 8:-2}},  // 道悪：内ラチ沿い前残り＆外伸びにくい想定
   "不良":{arena:8, bias:{1: 2, 8:-2}}
 };
-const WEATHER_OPTS=["晴","曇","雨"];
+const WEATHER_OPTS=["","晴","曇","雨"];
 const TRACK_OPTS=["良","稍重","重","不良"];
-let WEATHER="";      // ""=未指定（オカルト天候・荒天補正なし）
-let TRACK="良";      // 既定=良（従来挙動）
+let WEATHER="";      // ""=指定なし
+let TRACK="良";
 
-/* ① ガチ実力＝近走（圧縮）＋高知ファイナル補正＋馬場バイアス */
 function fundamentalScore(h, track){
   let s;
   if(h.recent && h.recent.length){
@@ -512,9 +641,9 @@ function fundamentalScore(h, track){
     h.recent.forEach((p,i)=>{ const w=Math.pow(0.7,i);
       const ps=Math.max(0,100*(1-(Math.min(p,18)-1)/13)); num+=ps*w; den+=w; });
     s=num/den;
-    s=50+(s-50)*FORM_COMPRESS;   // ファイナルは能力差圧縮
+    s=50+(s-50)*FORM_COMPRESS;
   } else s=50;
-  const jk=h.jockey||"";
+  const jk=String(h.jockey||"");
   h._finalJockey=h._overheat=h._bigLoss=false; h._frame="";
   if(FINAL_JOCKEYS.some(x=>jk.includes(x))){
     const ls=h.odds? Math.min(1,(h.odds-1)/19):0.5;
@@ -524,7 +653,6 @@ function fundamentalScore(h, track){
     s -= 10; h._overheat=true;
   }
   if(h.recent && h.recent.length && h.recent[0]>=9){ s += 3; h._bigLoss=true; }
-  // 高知：内ラチ沿いの砂が深く最内はやや不利。道悪（重・不良）では前残り想定で内有利へ反転（推測）。
   const bias=(TRACK_INFO[track]||TRACK_INFO["良"]).bias;
   h._wetInner=h._wetOuter=false;
   if(h.waku===1){ s+=bias[1]; h._frame="内"; h._wetInner=(bias[1]>0); }
@@ -532,22 +660,16 @@ function fundamentalScore(h, track){
   return clamp(s);
 }
 
-/* ② 市場＝単勝オッズの implied prob ＋ 人気 */
+/* 市場の点（表示用 0〜100） */
 function marketScore(h, field){
   let parts=[], wts=[];
-  if(h.odds && h.odds>0){
-    const implied=1/h.odds;
-    parts.push(100*Math.pow(implied/field.maxImplied,0.7)); wts.push(0.7);
-  }
-  if(h.pop && h.pop>0){
-    parts.push(100*(1-(h.pop-1)/Math.max(1,field.n-1))); wts.push(0.3);
-  }
+  if(h.odds){ parts.push(100*Math.pow((1/h.odds)/field.maxImplied,0.7)); wts.push(0.7); }
+  if(h.pop){ parts.push(100*(1-(h.pop-1)/Math.max(1,field.n-1))); wts.push(0.3); }
   if(!parts.length) return 50;
   let s=0,w=0; parts.forEach((p,i)=>{ s+=p*wts[i]; w+=wts[i]; });
   return s/w;
 }
 
-/* ③ オカルト */
 function occultDetail(h, ctx){
   const seed=ctx.dateStr+"|"+h.num+"|"+h.name;
   const waku=WAKU[h.waku];
@@ -563,7 +685,6 @@ function occultDetail(h, ctx){
   let occult=
      fengScore*0.22 + koto.score*0.13 + kaku.score*0.15 +
      etoScore*0.15 + seizaScore*0.15 + tarot.score*0.15 + colorMatch*0.05;
-  // 天候五行（晴=火/曇=土/雨=水）と枠の五行の相性を加味（天気指定時のみ）
   let tenkoScore=null;
   if(ctx.weatherGogyo){
     tenkoScore=gogyoCompat(waku.gogyo, ctx.weatherGogyo);
@@ -575,18 +696,18 @@ function occultDetail(h, ctx){
 
 function finalTags(h){
   let t="";
-  if(h._finalJockey) t+=`<span class="chip" style="border-color:var(--good);color:var(--good)">🏇巧者</span>`;
-  if(h._overheat)    t+=`<span class="chip" style="border-color:var(--bad);color:var(--bad)">過剰人気減</span>`;
-  if(h._bigLoss)     t+=`<span class="chip" style="border-color:var(--warn);color:var(--warn)">前走大敗の妙味</span>`;
-  if(h._wetInner)     t+=`<span class="chip" style="border-color:var(--good);color:var(--good)">💧道悪の内・前残り</span>`;
-  else if(h._frame==="内") t+=`<span class="chip" style="border-color:var(--sub);color:var(--sub)">最内砂被り</span>`;
-  if(h._wetOuter)     t+=`<span class="chip" style="border-color:var(--sub);color:var(--sub)">外枠不利(道悪)</span>`;
+  if(h._finalJockey) t+=`<span class="chip ok">ファイナル巧者</span>`;
+  if(h._overheat)    t+=`<span class="chip ng">過剰人気で減点</span>`;
+  if(h._bigLoss)     t+=`<span class="chip warn">前走大敗の妙味</span>`;
+  if(h._wetInner)    t+=`<span class="chip ok">道悪の内・前残り</span>`;
+  else if(h._frame==="内") t+=`<span class="chip">最内は砂が深い</span>`;
+  if(h._wetOuter)    t+=`<span class="chip">道悪の外枠は不利</span>`;
   return t;
 }
 
 function oneLine(d){
   const bits=[];
-  if(d.tarot.score>=85) bits.push(`「${d.tarot.name}」が${d.tarot.reversed?"逆位置だが":"順位置で"}強く出る`);
+  if(d.tarot.score>=85) bits.push(`「${d.tarot.name}」が${d.tarot.reversed?"逆位置だが":"正位置で"}強く出る`);
   else if(d.tarot.reversed) bits.push(`「${d.tarot.name}（逆）」に暗雲`);
   else bits.push(`「${d.tarot.name}」の導き`);
   if(d.fengScore>=88) bits.push("枠の気が今日の流れに乗る");
@@ -600,8 +721,8 @@ function oneLine(d){
    荒れ指数 & Plackett-Luce
    ============================================================ */
 function arenaIndex(horses, condArena){
-  condArena=condArena||0;   // 雨・道悪による荒れ加点
-  const odds=horses.map(h=>h.odds).filter(o=>o&&o>0).sort((a,b)=>a-b);
+  condArena=condArena||0;
+  const odds=horses.map(h=>h.odds).filter(Boolean).sort((a,b)=>a-b);
   if(odds.length<3) return {score:Math.min(99,72+condArena), label:"混戦模様"};
   const fav=odds[0];
   let s=Math.max(30,Math.min(90,(fav-1.5)/(6-1.5)*60+30));
@@ -610,12 +731,25 @@ function arenaIndex(horses, condArena){
   s += Math.max(-10,Math.min(15,15-spread*10));
   s += condArena;
   s=Math.round(Math.max(30,Math.min(99,s)));
-  const label = s>=82?"大波乱必至 🌊":s>=66?"波乱含み":"やや堅め";
+  const label = s>=82?"大波乱必至":s>=66?"波乱含み":"やや堅め";
   return {score:s, label};
 }
-/* 荒れ指数→PL温度：荒れるほど温度を上げ確率を平坦化（伏兵の出番増） */
-function tempFromArena(arena){
-  return 14 + (arena-30)/(99-30)*16;   // 14(堅)〜30(大荒れ)
+/* 荒れ指数→温度：荒れるほど実力・占いの差を小さく見る */
+function tempFromArena(arena){ return 14 + (arena-30)/(99-30)*16; }
+
+function softmax(arr,T){
+  const m=Math.max(...arr); const e=arr.map(x=>Math.exp((x-m)/T));
+  const s=e.reduce((a,b)=>a+b,0); return e.map(x=>x/s);
+}
+/* 市場の1着確率：単勝オッズの逆数を合計1に直す（オッズのない馬は中央値で埋める） */
+function marketProbs(horses){
+  const inv=horses.map(h=>h.odds?1/h.odds:null);
+  const known=inv.filter(x=>x!=null).sort((a,b)=>a-b);
+  if(known.length<2) return null;
+  const med=known[Math.floor(known.length/2)];
+  const filled=inv.map(x=>x==null?med:x);
+  const s=filled.reduce((a,b)=>a+b,0);
+  return filled.map(x=>x/s);
 }
 
 /* Plackett-Luce：強さ str[] から (i,j,k) の3連単確率 */
@@ -628,12 +762,13 @@ function plProb(i,j,k,str,S){
    状態 & メイン計算
    ============================================================ */
 let RACE=null;
-let W_KIN=0.25, W_MKT=0.40, W_OCC=0.35;
-let TRIF_POINTS=30;
+let W=[25,40,35];            // 実力・市場・オカルト（スライダーの値）
+let TRIF_POINTS=30, STAKE=100;
 const TRIF_PRESETS=[12,24,30,48,60,100];
+const $=id=>document.getElementById(id);
 
 function buildContext(){
-  const dateStr=document.getElementById("raceDate").value || todayStr();
+  const dateStr=$("raceDate").value || todayStr();
   const de=dayEto(dateStr);
   const luck=dayFortune(dateStr);
   const wInfo=WEATHER?WEATHER_INFO[WEATHER]:null;
@@ -641,36 +776,47 @@ function buildContext(){
           weather:WEATHER, weatherGogyo:wInfo?wInfo.gogyo:null, track:TRACK};
 }
 
+function weights(){
+  const sum=W[0]+W[1]+W[2];
+  if(!sum) return {k:1/3,m:1/3,o:1/3,zero:true};
+  return {k:W[0]/sum, m:W[1]/sum, o:W[2]/sum, zero:false};
+}
+
 function recompute(){
   if(!RACE) return;
   const ctx=buildContext();
   const horses=RACE.horses;
   const n=horses.length;
-  const maxImplied=Math.max(...horses.map(h=> h.odds&&h.odds>0?1/h.odds:0.0001));
+  const maxImplied=Math.max(...horses.map(h=> h.odds?1/h.odds:0.0001));
   const field={n, maxImplied};
-  const wsum=W_KIN+W_MKT+W_OCC || 1;
+  const w=weights();
 
   horses.forEach(h=>{
     h.fund=fundamentalScore(h, ctx.track);
     h.mkt=marketScore(h, field);
     h.det=occultDetail(h, ctx);
     h.occ=h.det.occult;
-    h.combined=(h.fund*W_KIN + h.mkt*W_MKT + h.occ*W_OCC)/wsum;
   });
 
-  // Plackett-Luce 強さ（荒れ指数で温度決定。雨・道悪で荒れ指数↑）
+  // 荒れ指数（雨・道悪で上がる）→ 温度
   const condArena=(WEATHER?WEATHER_INFO[WEATHER].arena:0)+(TRACK_INFO[ctx.track]||TRACK_INFO["良"]).arena;
   const arena=arenaIndex(horses, condArena);
-  const TEMP=tempFromArena(arena.score);
-  const maxC=Math.max(...horses.map(h=>h.combined));
-  horses.forEach(h=> h.str=Math.exp((h.combined-maxC)/TEMP));
+  const T=tempFromArena(arena.score);
+
+  // 軸ごとに「1着確率」を出して、割合で混ぜる。市場100%ならオッズの見込みと一致する。
+  const pK=softmax(horses.map(h=>h.fund),T);
+  const pO=softmax(horses.map(h=>h.occ),T);
+  const pM=marketProbs(horses) || softmax(horses.map(h=>h.mkt),T);
+  horses.forEach((h,i)=>{
+    h.pK=pK[i]; h.pM=pM[i]; h.pO=pO[i];
+    h.str=w.k*pK[i]+w.m*pM[i]+w.o*pO[i];
+  });
   const S=horses.reduce((a,h)=>a+h.str,0);
   horses.forEach(h=> h.plWin=h.str/S);
 
-  // AI順位（強さ降順）と妙味（人気順位 − AI順位）
   const byStr=[...horses].sort((a,b)=> b.str-a.str);
   byStr.forEach((h,i)=> h.aiRank=i+1);
-  horses.forEach(h=> h.edge = (h.pop? h.pop : h.aiRank) - h.aiRank);
+  horses.forEach(h=> h.edge = Math.round((h.plWin-h.pM)*1000)/10);   // 妙味：AIの1着確率 − 市場の見込み（ポイント）
 
   RACE._arena=arena; RACE._byStr=byStr;
   render(ctx);
@@ -681,252 +827,264 @@ const MARKS=[
   {s:"▲",c:"m-tanana",t:"単穴"},{s:"△",c:"m-renka",t:"連下"},
   {s:"△",c:"m-renka",t:"連下"}];
 
-function render(ctx){
-  const horses=RACE._byStr;             // AI強さ降順で表示
-  const r=RACE.race||{};
-  document.getElementById("raceTitle").textContent=
-    "③ "+(r.name?r.name:"潜在強さランキング")+
-    (r.course?` ｜ ${r.course}`:"")+(r.distance?` ${r.distance}`:"");
-
-  // 妙味の穴馬：AI4位以下 & 妙味プラス最大 & オカルト下支え
-  let anaIdx=-1, anaBest=0;
-  horses.forEach((h,i)=>{ if(i>=3 && h.edge>anaBest){ anaBest=h.edge; anaIdx=i; } });
-
-  const body=document.getElementById("resultBody"); body.innerHTML="";
-  const maxWin=Math.max(...horses.map(h=>h.plWin));
-  horses.forEach((h,i)=>{
-    let mk= i<MARKS.length?MARKS[i]:null;
-    if(i===anaIdx){ mk={s:"☆",c:"m-ana",t:"穴"}; }
-    const edgeTxt = h.edge>0? `+${h.edge}` : `${h.edge}`;
-    const tr=document.createElement("tr"); tr.className="horse";
-    tr.onclick=()=>toggleDetail(i);
-    tr.innerHTML=`
-      <td data-l="印"><span class="mark ${mk?mk.c:''}" title="${mk?mk.t:''}">${mk?mk.s:''}</span></td>
-      <td data-l="馬番"><span class="uma" style="background:${h.det.waku.css};color:${h.det.waku.txt}">${h.num}</span></td>
-      <td class="nm" data-l="馬名">${escapeHtml(h.name)}<div class="small">${h.sexAge||""} ${h.jockey||""}</div></td>
-      <td data-l="1着確率(AI)"><div class="bar"><i style="width:${(h.plWin/maxWin*100).toFixed(0)}%"></i></div>
-          <span class="scoretxt">${(h.plWin*100).toFixed(1)}%</span></td>
-      <td class="small" data-l="実力" style="color:var(--kin)">${h.fund.toFixed(0)}</td>
-      <td class="small" data-l="市場" style="color:var(--mkt)">${h.mkt.toFixed(0)}</td>
-      <td class="small" data-l="占い" style="color:var(--occ)">${h.occ.toFixed(0)}</td>
-      <td data-l="妙味"><span class="edge ${h.edge>0?'plus':'minus'}">${edgeTxt}</span></td>
-      <td class="small" data-l="ひとこと" style="text-align:left">${escapeHtml(oneLine(h.det))}${finalTags(h)}</td>`;
-    body.appendChild(tr);
-    const dr=document.createElement("tr"); dr.className="detail hidden"; dr.id="det"+i;
-    dr.innerHTML=`<td colspan="9">${detailHtml(h,ctx)}</td>`;
-    body.appendChild(dr);
-  });
-
-  document.getElementById("resultCard").classList.remove("hidden");
-  renderTrifecta(horses, anaIdx);
+function umChip(h){
+  const w=h?WAKU[h.waku]:{css:"#555",txt:"#fff",name:""};
+  return `<span class="umn num" style="background:${w.css};color:${w.txt}" title="${w.name}枠">${h?h.num:"?"}</span>`;
 }
 
-function detailHtml(h, ctx){
+function render(ctx){
+  const horses=RACE._byStr;
+  const r=RACE.race||{};
+  const nm=[r.name,r.course,r.distance].filter(Boolean).map(String).join(" ｜ ");
+  $("raceName").textContent=(nm?nm+" ｜ ":"")+`${horses.length}頭 ｜ 開催日 ${ctx.dateStr}`;
+
+  let anaIdx=-1, anaBest=0;
+  horses.forEach((h,i)=>{ if(i>=3 && h.edge>anaBest && h.edge>=0.5){ anaBest=h.edge; anaIdx=i; } });
+
+  renderRank(horses, anaIdx, ctx);
+  renderTrifecta(horses, anaIdx);
+  $("trifCard").hidden=false; $("rankCard").hidden=false; $("emptyCard").hidden=true;
+  updateJump();
+}
+
+function renderRank(horses, anaIdx, ctx){
+  const maxWin=Math.max(...horses.map(h=>h.plWin));
+  $("rankList").innerHTML=horses.map((h,i)=>{
+    const mk= i===anaIdx? {s:"☆",c:"m-ana",t:"穴"} : (i<MARKS.length?MARKS[i]:null);
+    const edgeTxt = (h.edge>0? "+" : "")+h.edge.toFixed(1);
+    return `<li>
+      <button type="button" class="rk-row" aria-expanded="false" aria-controls="det${i}" data-i="${i}">
+        <span class="mark ${mk?mk.c:""}">${mk?`<span aria-hidden="true">${mk.s}</span><span class="sr">${mk.t}</span>`:""}</span>
+        ${umChip(h)}
+        <span class="rk-name"><b>${escapeHtml(h.name)}</b><small>${[h.sexAge,h.jockey,h.odds?h.odds+"倍":"",h.pop?h.pop+"人気":""].filter(Boolean).map(x=>`<span class="nw">${escapeHtml(x)}</span>`).join(" ")}</small></span>
+        <span class="rk-prob"><span class="meter"><i style="width:${(h.plWin/maxWin*100).toFixed(0)}%"></i></span><b class="num">${(h.plWin*100).toFixed(1)}%</b></span>
+        <span class="rk-x kin num">${h.fund.toFixed(0)}</span>
+        <span class="rk-x mkt num">${h.mkt.toFixed(0)}</span>
+        <span class="rk-x occ num">${h.occ.toFixed(0)}</span>
+        <span class="rk-x num edge ${h.edge>0?"plus":""}">${edgeTxt}</span>
+      </button>
+      <div class="detail" id="det${i}" hidden>${detailHtml(h,ctx,edgeTxt)}</div>
+    </li>`;
+  }).join("");
+}
+
+function detailHtml(h, ctx, edgeTxt){
   const d=h.det;
-  const etoTxt = d.eto? `${d.eto.kan}${d.eto.shi}（${d.eto.name}・${d.eto.gogyo}）×日の支[${ctx.dayShiGogyo}] → 相性${d.etoScore}`
-                      : "生まれ年不明のため省略";
-  return `<div class="fgrid">
-    <div class="fbox"><div class="t">🧭 枠の風水（五行・方位）</div><div class="v">
+  const etoTxt = d.eto? `${d.eto.kan}${d.eto.shi}（${d.eto.name}・${d.eto.gogyo}）× 日の支[${ctx.dayShiGogyo}] → 相性 <b>${d.etoScore}</b>`
+                      : "生まれ年が分からないので省略";
+  const pct=x=>(x*100).toFixed(1)+"%";
+  return `<p class="one">${escapeHtml(oneLine(d))}</p>
+    <div class="tags">${finalTags(h)}</div>
+    <div class="fgrid" style="margin-top:var(--s2)">
+    <div class="fbox"><div class="t">3つの軸の点と1着の見込み</div><div class="v">
+      <span style="color:var(--kin)">実力 ${h.fund.toFixed(0)}点</span> ／ <span style="color:var(--mkt)">市場 ${h.mkt.toFixed(0)}点</span> ／ <span style="color:var(--occ)">占い ${h.occ.toFixed(0)}点</span>
+      <div class="small">見込み：実力 ${pct(h.pK)}・市場 ${pct(h.pM)}・占い ${pct(h.pO)} → 混ぜて <b>${pct(h.plWin)}</b>（妙味 ${edgeTxt}ポイント）</div></div></div>
+    <div class="fbox"><div class="t">枠の風水（五行・方位）</div><div class="v">
       <span class="swatch" style="background:${d.waku.css}"></span>${d.waku.name}枠＝${d.waku.gogyo}・${d.waku.dir}
-      <div class="small">本日の気[${ctx.dayGogyo}]との相性：<b>${d.fengScore}</b></div></div></div>
-    <div class="fbox"><div class="t">🔤 馬名の画数</div><div class="v">
+      <div class="small">本日の気[${ctx.dayGogyo}]との相性 <b>${d.fengScore}</b></div></div></div>
+    <div class="fbox"><div class="t">馬名の画数</div><div class="v">
       総画 ${d.kaku.total} → ${d.kaku.reduced}（${d.kaku.label}）
-      <div class="small">運勢点：<b>${d.kaku.score}</b></div></div></div>
-    <div class="fbox"><div class="t">🗣 言霊（頭文字）</div><div class="v">
-      「${d.koto.head}」＝母音[${d.koto.vowel}]→${d.koto.gogyo}
-      <div class="small">本日の気との響き：<b>${d.koto.score}</b></div></div></div>
-    <div class="fbox"><div class="t">🐉 干支</div><div class="v">${etoTxt}</div></div>
-    <div class="fbox"><div class="t">${d.seiza.emo} 星座（馬番見立て）</div><div class="v">
-      ${d.seiza.n}
-      <div class="small">今日の${d.seiza.n}運：<b>${d.seizaScore}</b></div></div></div>
-    <div class="fbox"><div class="t">🃏 タロット</div><div class="v tarot">
-      <span class="${d.tarot.reversed?'rev':'up'}">${d.tarot.name}${d.tarot.reversed?'（逆位置）':'（正位置）'}</span>
-      <div class="small">カード点：<b>${d.tarot.score}</b></div></div></div>
-    <div class="fbox"><div class="t">🎨 ラッキーカラー一致</div><div class="v">
-      本日の吉色：<span class="swatch" style="background:${ctx.luckColor.css}"></span>${ctx.luckColor.n}（吉方位：${ctx.luckDir}）
-      <div class="small">${d.colorMatch>=100?"枠色が一致！大吉":"一致せず（標準）"}</div></div></div>
-    ${d.tenkoScore!=null?`<div class="fbox"><div class="t">${WEATHER_INFO[ctx.weather].emoji} 天候の五行（現地反映）</div><div class="v">
-      本日の天気：${ctx.weather}＝${ctx.weatherGogyo} × 枠[${d.waku.gogyo}]
-      <div class="small">天候との相性：<b>${d.tenkoScore}</b>${ctx.track!=="良"?` ／ 馬場：<b>${ctx.track}</b>`:""}</div></div></div>`:""}
-    <div class="fbox"><div class="t">📊 3軸スコア内訳</div><div class="v">
-      <span style="color:var(--kin)">実力 ${h.fund.toFixed(0)}</span> ／
-      <span style="color:var(--mkt)">市場 ${h.mkt.toFixed(0)}</span> ／
-      <span style="color:var(--occ)">占い ${h.occ.toFixed(0)}</span>
-      <div class="small">合成 ${h.combined.toFixed(1)} → 1着確率 <b>${(h.plWin*100).toFixed(1)}%</b></div></div></div>
+      <div class="small">運勢点 <b>${d.kaku.score}</b></div></div></div>
+    <div class="fbox"><div class="t">言霊（頭文字）</div><div class="v">
+      「${escapeHtml(d.koto.head)}」＝母音[${d.koto.vowel}]→${d.koto.gogyo}
+      <div class="small">本日の気との響き <b>${d.koto.score}</b></div></div></div>
+    <div class="fbox"><div class="t">干支</div><div class="v small">${etoTxt}</div></div>
+    <div class="fbox"><div class="t">星座（馬番の見立て）</div><div class="v">
+      ${d.seiza.emo} ${d.seiza.n}
+      <div class="small">今日の運 <b>${d.seizaScore}</b></div></div></div>
+    <div class="fbox"><div class="t">タロット</div><div class="v">
+      <span class="${d.tarot.reversed?"rev":"up"}">${d.tarot.name}${d.tarot.reversed?"（逆位置）":"（正位置）"}</span>
+      <div class="small">カード点 <b>${d.tarot.score}</b></div></div></div>
+    <div class="fbox"><div class="t">ラッキーカラー</div><div class="v">
+      本日の吉色 <span class="swatch" style="background:${ctx.luckColor.css}"></span>${ctx.luckColor.n}（吉方位 ${ctx.luckDir}）
+      <div class="small">${d.colorMatch>=100?"枠の色と一致：大吉":"枠の色とは不一致（標準）"}</div></div></div>
+    ${d.tenkoScore!=null?`<div class="fbox"><div class="t">天気の五行</div><div class="v">
+      ${ctx.weather}＝${ctx.weatherGogyo} × 枠[${d.waku.gogyo}]
+      <div class="small">天気との相性 <b>${d.tenkoScore}</b>（馬場 ${ctx.track}）</div></div></div>`:""}
   </div>`;
 }
 
-function toggleDetail(i){ document.getElementById("det"+i).classList.toggle("hidden"); }
+function toggleDetail(btn){
+  const det=$("det"+btn.dataset.i);
+  const open=det.hidden;
+  det.hidden=!open; btn.setAttribute("aria-expanded",String(open));
+}
 
 /* ============================================================
    3連単 生成
    ============================================================ */
-function trifectaCount(c1,c2,c3){
-  let n=0;
+function trifectaList(c1,c2,c3){
+  const out=[];
   for(const a of c1) for(const b of c2) for(const c of c3){
-    if(a!==b && b!==c && a!==c) n++;
+    if(a!==b && b!==c && a!==c) out.push([a,b,c]);
   }
-  return n;
+  return out;
+}
+/* 軸フォーメーション：1着⊂2着⊂3着 を強さ順の上位から作り、指定点数以内で的中見込みがいちばん高い形を選ぶ */
+function bestFormation(n, str, S, target, anaIdx){
+  let best=null;
+  const idx=k=>[...Array(k).keys()];
+  for(let a=1;a<=Math.min(3,n);a++)
+    for(let b=a+1;b<=Math.min(8,n);b++)
+      for(let c=Math.max(b,3);c<=n;c++){
+        const c1=idx(a), c2=idx(b), c3=idx(c);
+        if(anaIdx>=0 && !c3.includes(anaIdx)) c3.push(anaIdx);
+        const list=trifectaList(c1,c2,c3);
+        if(!list.length || list.length>target) continue;
+        const p=list.reduce((s,[i,j,k])=>s+plProb(i,j,k,str,S),0);
+        if(!best || p>best.p+1e-12) best={c1,c2,c3,count:list.length,p};
+      }
+  return best;
+}
+
+function yen(x){ return x.toLocaleString("ja-JP")+"円"; }
+function pctTxt(p){ return p>=0.1? (p*100).toFixed(1)+"%" : (p*100).toFixed(2)+"%"; }
+
+let PLAN_TEXT={};
+function figs(count,p){
+  return `<div class="figs">
+    <div class="fig"><span class="k">点数</span><span class="v num">${count}<small>点</small></span></div>
+    <div class="fig"><span class="k">合計</span><span class="v num">${(count*STAKE).toLocaleString("ja-JP")}<small>円</small></span></div>
+    <div class="fig"><span class="k">当たる見込み</span><span class="v num">${pctTxt(p)}</span></div>
+  </div>`;
 }
 
 function renderTrifecta(horses, anaIdx){
-  // horses は強さ降順。馬番配列・強さ配列を index 一致で用意
   const nums=horses.map(h=>h.num);
   const str=horses.map(h=>h.str);
   const S=str.reduce((a,b)=>a+b,0);
-  const numToHorse={}; horses.forEach(h=> numToHorse[h.num]=h);
-  const ana = anaIdx>=0? horses[anaIdx].num : null;
+  const n=horses.length;
   const target=TRIF_POINTS;
   const arena=RACE._arena;
+  const ch=i=>umChip(horses[i]);
+  const head=`高知ファイナル 3連単（各${yen(STAKE)}）`;
+  PLAN_TEXT={};
 
-  const umChip=(num)=>{ const h=numToHorse[num]; const w=h?WAKU[h.waku]:{css:"#888",txt:"#000"};
-    return `<span class="umn" style="background:${w.css};color:${w.txt}">${num}</span>`; };
-
-  /* ---- 🧠 AI本線：Plackett-Luce 確率上位 target 点 ---- */
+  /* ---- AI本線：確率の高い順に target 点 ---- */
   const combos=[];
-  for(let i=0;i<horses.length;i++)
-    for(let j=0;j<horses.length;j++){ if(j===i) continue;
-      for(let k=0;k<horses.length;k++){ if(k===i||k===j) continue;
-        combos.push({i,j,k, p:plProb(i,j,k,str,S)});
-      }}
+  for(let i=0;i<n;i++) for(let j=0;j<n;j++){ if(j===i) continue;
+    for(let k=0;k<n;k++){ if(k===i||k===j) continue; combos.push({i,j,k,p:plProb(i,j,k,str,S)}); } }
   combos.sort((a,b)=> b.p-a.p);
   const picked=combos.slice(0, Math.min(target, combos.length));
-  const coverP=picked.reduce((a,c)=>a+c.p,0);   // 的中期待率
-  let aiRows="";
-  for(let n=0;n<picked.length;n++){
-    const c=picked[n];
-    const pay=Math.round(1/Math.max(c.p,1e-9));      // 理論配当（フェア）＝1/確率
-    aiRows+=`<div class="combo"><span class="rk">${n+1}</span>
-      ${umChip(nums[c.i])}<span class="arw">→</span>${umChip(nums[c.j])}<span class="arw">→</span>${umChip(nums[c.k])}
-      <span class="pp">${(c.p*100).toFixed(1)}%</span>
-      <span class="pay">理論${pay.toLocaleString()}倍</span></div>`;
-  }
-  const aiCard=`
-    <div class="tc ai">
-      <div class="ttl">🧠 AI本線：確率上位 ${picked.length}点（Plackett-Luce）</div>
-      <div class="combolist">${aiRows}</div>
-      <div class="pts">的中期待 ${(coverP*100).toFixed(1)}% <span class="small" style="color:var(--sub);font-weight:600;">／ 全${picked.length}点</span></div>
-      <div class="ds">AIが確率の高い順に ${picked.length} 通りを厳選（全点表示）。各点の「理論配当」を超える三連単オッズが付いていれば期待値プラス。市場と見比べて取捨選択を。</div>
-    </div>`;
+  const coverP=picked.reduce((a,c)=>a+c.p,0);
+  const aiRows=picked.map((c,x)=>`<li class="combo"><span class="rk num">${x+1}</span>
+      ${ch(c.i)}<span class="arw" aria-label="から">→</span>${ch(c.j)}<span class="arw" aria-label="から">→</span>${ch(c.k)}
+      <span class="vals"><span class="pp num">${pctTxt(c.p)}</span>
+      <span class="pay num">分岐 ${Math.round(1/Math.max(c.p,1e-9)).toLocaleString("ja-JP")}倍</span></span></li>`);
+  PLAN_TEXT.ai=`${head}\nAI本線 ${picked.length}点 合計${yen(picked.length*STAKE)}\n`+
+    picked.map(c=>`${nums[c.i]}→${nums[c.j]}→${nums[c.k]}`).join("\n");
+  const aiGap = picked.length<target? `<p class="gap">⚠ ${n}頭では最大${combos.length}点なので、${picked.length}点にしました。</p>`:"";
+  const aiCard=`<article class="plan main">
+      <h3>AI本線<span class="chip accent">おすすめ</span></h3>
+      <p class="what">当たる確率の高い順に、指定の点数だけ並べます。右の「分岐」は、損をしない最低オッズの目安です。</p>
+      ${figs(picked.length,coverP)}${aiGap}
+      <ol class="combolist">${aiRows.slice(0,10).join("")}</ol>
+      ${aiRows.length>10?`<details class="more"><summary>残り ${aiRows.length-10}点を見る</summary><ol class="combolist" start="11">${aiRows.slice(10).join("")}</ol></details>`:""}
+      <button type="button" class="btn" data-copy="ai">この買い目をコピー</button>
+    </article>`;
 
-  /* ---- 🎯 軸フォーメーション（買いやすさ重視） ---- */
-  const c1=nums.slice(0,Math.min(2,nums.length));
-  const c2=nums.slice(0,Math.min(4,nums.length));
-  let c3=[...c1]; if(ana!=null && !c3.includes(ana)) c3.push(ana);
-  for(const x of nums){
-    if(c3.includes(x)) continue;
-    const t=[...c3,x];
-    if(trifectaCount(c1,c2,t)<=target) c3=t;
+  /* ---- 軸フォーメーション ---- */
+  const f=bestFormation(n,str,S,target,anaIdx);
+  let formationCard="";
+  if(f){
+    const fn=a=>a.map(i=>nums[i]);
+    const c3s=[...f.c3].sort((a,b)=>nums[a]-nums[b]);
+    PLAN_TEXT.formation=`${head}\nフォーメーション ${f.count}点 合計${yen(f.count*STAKE)}\n1着: ${fn(f.c1).join(",")}\n2着: ${fn(f.c2).join(",")}\n3着: ${fn(c3s).join(",")}`;
+    const fGap = f.count<target? `<p class="gap">⚠ 指定${target}点ちょうどの形が作れないので、${target}点以内でいちばん当たりやすい形にしました。</p>`:"";
+    formationCard=`<article class="plan">
+      <h3>軸フォーメーション</h3>
+      <p class="what">上位馬を1・2着の軸にして、3着を広げる型。窓口やネットで入力しやすい形です。${anaIdx>=0&&f.c3.includes(anaIdx)?`妙味の穴 ${nums[anaIdx]}番も3着に入れています。`:""}</p>
+      ${figs(f.count,f.p)}${fGap}
+      <div class="colrow"><span class="lb">1着</span>${f.c1.map(ch).join("")}</div>
+      <div class="colrow"><span class="lb">2着</span>${f.c2.map(ch).join("")}</div>
+      <div class="colrow"><span class="lb">3着</span>${c3s.map(ch).join("")}</div>
+      <button type="button" class="btn" data-copy="formation">この買い目をコピー</button>
+    </article>`;
   }
-  c3.sort((a,b)=>a-b);
-  const fCount=trifectaCount(c1,c2,c3);
-  const formationCard=`
-    <div class="tc formation">
-      <div class="ttl">🎯 軸フォーメーション（買いやすさ重視）</div>
-      <div class="colrow"><span class="lb">1着</span>${c1.map(umChip).join("")}</div>
-      <div class="colrow"><span class="lb">2着</span>${c2.map(umChip).join("")}</div>
-      <div class="colrow"><span class="lb">3着</span>${c3.map(umChip).join("")}</div>
-      <div class="pts">${fCount}点 <span class="small" style="color:var(--sub);font-weight:600;">／ 指定${target}点</span></div>
-      <div class="ds">本命 ${c1[0]}番${c1[1]!=null?"・対抗 "+c1[1]+"番":""}を1・2着の軸に、3着を${c3.length}頭へ広げる手堅い型。${ana!=null?`妙味の穴 ${ana}番も3着で確保。`:""}窓口で買いやすい構成。</div>
-    </div>`;
 
-  /* ---- 🌊 荒れボックス（高配当・一発） ---- */
+  /* ---- 荒れボックス ---- */
   let boxN=3;
-  while((boxN+1)*boxN*(boxN-1)<=target && boxN+1<=nums.length) boxN++;
-  boxN=Math.min(boxN,nums.length);
-  let boxPool=nums.slice(0,boxN);
-  if(ana!=null && !boxPool.includes(ana) && boxN>=3){ boxPool=[...nums.slice(0,boxN-1),ana]; }
-  boxPool.sort((a,b)=>a-b);
-  const boxCount=boxN*(boxN-1)*(boxN-2);
-  const boxCard=`
-    <div class="tc box">
-      <div class="ttl">🌊 荒れボックス（高配当・一発）</div>
-      <div class="colrow"><span class="lb">${boxN}頭</span>${boxPool.map(umChip).join("")}</div>
-      <div class="pts">${boxCount}点 <span class="small" style="color:var(--sub);font-weight:600;">／ 指定${target}点</span></div>
-      <div class="ds">${ana!=null?`妙味の穴 ${ana}番を含む`:"上位"}${boxN}頭ボックス。着順不問で一発逆転狙い。トリガミ（的中してもマイナス）に注意。</div>
-    </div>`;
+  while((boxN+1)*boxN*(boxN-1)<=target && boxN+1<=n) boxN++;
+  boxN=Math.min(boxN,n);
+  let pool=[...Array(boxN).keys()];
+  if(anaIdx>=0 && !pool.includes(anaIdx)) pool[boxN-1]=anaIdx;
+  const boxList=trifectaList(pool,pool,pool);
+  const boxP=boxList.reduce((s,[i,j,k])=>s+plProb(i,j,k,str,S),0);
+  const poolS=[...pool].sort((a,b)=>nums[a]-nums[b]);
+  PLAN_TEXT.box=`${head}\nボックス ${boxN}頭 ${boxList.length}点 合計${yen(boxList.length*STAKE)}\n${poolS.map(i=>nums[i]).join(",")}`;
+  const boxGap = boxList.length!==target? `<p class="gap">⚠ ボックスは 6・24・60・120・210点…としか作れないので、${boxList.length>target?"最小の":"指定以内でいちばん近い"}${boxList.length}点にしました。</p>`:"";
+  const boxCard=`<article class="plan">
+      <h3>荒れボックス</h3>
+      <p class="what">${anaIdx>=0&&pool.includes(anaIdx)?`妙味の穴 ${nums[anaIdx]}番を含む`:"上位"}${boxN}頭のボックス。着順を問わない一発狙いです。当たってもマイナス（トリガミ）になることがあります。</p>
+      ${figs(boxList.length,boxP)}${boxGap}
+      <div class="colrow"><span class="lb">${boxN}頭</span>${poolS.map(ch).join("")}</div>
+      <button type="button" class="btn" data-copy="box">この買い目をコピー</button>
+    </article>`;
 
-  document.getElementById("arenaBadge").textContent=`荒れ指数 ${arena.score}／${arena.label}`;
-  const condBadge=document.getElementById("condBadge");
-  if(WEATHER || TRACK!=="良"){
-    condBadge.style.display="";
-    condBadge.textContent=`${WEATHER?WEATHER_INFO[WEATHER].emoji+WEATHER+" ":""}馬場${TRACK}`;
-  } else condBadge.style.display="none";
-  document.getElementById("trifBox").innerHTML=`<div class="trif">${aiCard}${formationCard}${boxCard}</div>`;
-  document.getElementById("trifCard").classList.remove("hidden");
+  $("arenaVal").textContent=arena.score;
+  $("arenaTx").textContent=arena.label;
+  $("arenaBarPin").style.left=((arena.score-30)/(99-30)*100).toFixed(0)+"%";
+  const cc=[];
+  if(WEATHER) cc.push(`<span class="chip">天気 ${WEATHER}</span>`);
+  cc.push(`<span class="chip">馬場 ${TRACK}</span>`);
+  const w=weights();
+  cc.push(`<span class="chip">実力${Math.round(w.k*100)}・市場${Math.round(w.m*100)}・占い${Math.round(w.o*100)}</span>`);
+  if(w.zero) cc.push(`<span class="chip warn">割合が全部0なので均等にしています</span>`);
+  $("condChips").innerHTML=cc.join("");
+  $("plans").innerHTML=aiCard+formationCard+boxCard;
 }
 
 /* ============================================================
-   UI ハンドラ
+   UI ハンドラ（条件）
    ============================================================ */
 function onAxes(){
-  W_KIN=Number(document.getElementById("sKin").value)/100;
-  W_MKT=Number(document.getElementById("sMkt").value)/100;
-  W_OCC=Number(document.getElementById("sOcc").value)/100;
-  updateAxPct();
-  recompute();
+  W=[Number($("sKin").value),Number($("sMkt").value),Number($("sOcc").value)];
+  updateAxPct(); recompute(); save();
 }
 function setAxes(k,m,o){
-  document.getElementById("sKin").value=k;
-  document.getElementById("sMkt").value=m;
-  document.getElementById("sOcc").value=o;
-  onAxes();
+  $("sKin").value=k; $("sMkt").value=m; $("sOcc").value=o; onAxes();
 }
 function updateAxPct(){
-  const k=Number(document.getElementById("sKin").value);
-  const m=Number(document.getElementById("sMkt").value);
-  const o=Number(document.getElementById("sOcc").value);
-  const sum=(k+m+o)||1;
-  document.getElementById("pKin").textContent=Math.round(k/sum*100)+"%";
-  document.getElementById("pMkt").textContent=Math.round(m/sum*100)+"%";
-  document.getElementById("pOcc").textContent=Math.round(o/sum*100)+"%";
-}
-function renderPtChips(){
-  const box=document.getElementById("ptChips"); box.innerHTML="";
-  TRIF_PRESETS.forEach(p=>{
-    const s=document.createElement("span");
-    s.className="ptchip"+(p===TRIF_POINTS?" on":"");
-    s.textContent=p; s.onclick=()=>setPts(p);
-    box.appendChild(s);
+  const w=weights();
+  $("pKin").textContent=Math.round(w.k*100)+"%";
+  $("pMkt").textContent=Math.round(w.m*100)+"%";
+  $("pOcc").textContent=Math.round(w.o*100)+"%";
+  document.querySelectorAll("#presetSeg button").forEach(b=>{
+    b.setAttribute("aria-pressed", String(b.dataset.w===W.join(",")));
   });
 }
+function renderSeg(boxId, opts, cur, labelOf, onPick){
+  const box=$(boxId); box.innerHTML="";
+  opts.forEach(v=>{
+    const b=document.createElement("button");
+    b.type="button"; b.textContent=labelOf(v);
+    b.setAttribute("aria-pressed", String(v===cur));
+    b.onclick=()=>onPick(v);
+    box.appendChild(b);
+  });
+}
+function renderPtSeg(){ renderSeg("ptSeg", TRIF_PRESETS, TRIF_POINTS, v=>v+"点", setPts); }
 function setPts(p){
-  TRIF_POINTS=p;
-  document.getElementById("trifPts").value=p;
-  renderPtChips();
-  if(RACE) recompute();
+  TRIF_POINTS=p; $("trifPts").value=p; renderPtSeg(); recompute(); save();
 }
-function onPtsInput(){
-  let v=parseInt(document.getElementById("trifPts").value,10);
+function onPtsChange(){
+  let v=parseInt($("trifPts").value,10);
   if(!v||v<3) v=3; if(v>300) v=300;
-  TRIF_POINTS=v;
-  renderPtChips();
-  if(RACE) recompute();
+  $("trifPts").value=v;      // 表示も直した値にそろえる
+  TRIF_POINTS=v; renderPtSeg(); recompute(); save();
+}
+function onStakeChange(){
+  let v=parseInt($("stake").value,10);
+  if(!v||v<100) v=100; if(v>100000) v=100000;
+  v=Math.round(v/100)*100;
+  $("stake").value=v; STAKE=v; recompute(); save();
 }
 
-/* ---- 天気・馬場 セレクタ ---- */
-function renderWxChips(){
-  const wb=document.getElementById("wxChips"); wb.innerHTML="";
-  WEATHER_OPTS.forEach(w=>{
-    const s=document.createElement("span");
-    s.className="ptchip"+(w===WEATHER?" on":"");
-    s.textContent=WEATHER_INFO[w].emoji+w;
-    s.onclick=()=>setWeather(w===WEATHER?"":w);   // 再クリックで未指定に戻す
-    wb.appendChild(s);
-  });
-  const tb=document.getElementById("trkChips"); tb.innerHTML="";
-  TRACK_OPTS.forEach(t=>{
-    const s=document.createElement("span");
-    s.className="ptchip"+(t===TRACK?" on":"");
-    s.textContent=t;
-    s.onclick=()=>setTrack(t);
-    tb.appendChild(s);
-  });
+/* ---- 天気・馬場 ---- */
+function renderWx(){
+  renderSeg("wxSeg", WEATHER_OPTS, WEATHER, v=>v||"指定なし", v=>{ WEATHER=v; renderWx(); recompute(); save(); });
+  renderSeg("trkSeg", TRACK_OPTS, TRACK, v=>v, v=>{ TRACK=v; renderWx(); recompute(); save(); });
 }
-function setWeather(w){ WEATHER=w; renderWxChips(); if(RACE) recompute(); }
-function setTrack(t){ TRACK=t; renderWxChips(); if(RACE) recompute(); }
-
-/* WMO天気コード→晴/曇/雨、降水量→馬場の目安（推測） */
 function wmoToWeather(code){
   if(code<=1) return "晴";          // 0快晴 1晴れ
   if(code<=48) return "曇";          // 2-3曇 45-48霧
@@ -938,45 +1096,58 @@ function precipToTrack(mm){
   if(mm>=1)  return "稍重";
   return "良";
 }
-/* Open-Meteo（APIキー不要・CORS可）で高知競馬場の天気を取得。オフライン時は手動選択にフォールバック。 */
+let WX_PREV=null;
+/* Open-Meteo（キー不要）。レース（夜）までの雨量と、20時の天気を見る。8秒で打ち切り。 */
 async function fetchWeather(){
-  const hint=document.getElementById("wxHint");
-  const btn=document.getElementById("wxBtn");
-  const dateStr=document.getElementById("raceDate").value || todayStr();
+  const hint=$("wxHint"), btn=$("wxBtn");
+  const dateStr=$("raceDate").value || todayStr();
   const LAT=33.5589, LON=133.5786;   // 高知競馬場（高知市長浜）付近
-  btn.disabled=true; hint.style.color=""; hint.textContent="☁ 高知の天気を取得中…";
+  btn.disabled=true; hint.style.color=""; hint.textContent="高知の天気を取得しています…";
+  const ctl=("AbortController" in window)? new AbortController():null;
+  const timer=setTimeout(()=>ctl&&ctl.abort(),8000);
   try{
     const url=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}`+
-      `&daily=weather_code,precipitation_sum,temperature_2m_max&current=weather_code,temperature_2m,precipitation`+
-      `&timezone=Asia%2FTokyo&start_date=${dateStr}&end_date=${dateStr}`;
-    const r=await fetch(url);
+      `&hourly=weather_code,precipitation&timezone=Asia%2FTokyo&start_date=${dateStr}&end_date=${dateStr}`;
+    const r=await fetch(url, ctl?{signal:ctl.signal}:{});
+    if(r.status===400) throw new Error("RANGE");
     if(!r.ok) throw new Error("HTTP "+r.status);
     const j=await r.json();
-    let code, precip, temp, src;
-    if(j.daily && j.daily.weather_code && j.daily.weather_code.length){
-      code=j.daily.weather_code[0];
-      precip=j.daily.precipitation_sum? j.daily.precipitation_sum[0] : 0;
-      temp=j.daily.temperature_2m_max? j.daily.temperature_2m_max[0] : null;
-      src="予報";
-    }else if(j.current){
-      code=j.current.weather_code; precip=j.current.precipitation||0; temp=j.current.temperature_2m; src="現在";
-    }else throw new Error("データなし");
+    const hr=j.hourly||{};
+    const times=hr.time||[], codes=hr.weather_code||[], pr=hr.precipitation||[];
+    let precip=0, code=null;
+    times.forEach((t,i)=>{
+      const h=parseInt(String(t).slice(11,13),10);
+      if(h<=20 && pr[i]!=null) precip+=pr[i];
+      if(h===20) code=codes[i];
+    });
+    if(code==null) throw new Error("NODATA");
+    WX_PREV={w:WEATHER,t:TRACK};
     WEATHER=wmoToWeather(code);
     TRACK=precipToTrack(precip);
-    renderWxChips();
-    if(RACE) recompute();
-    hint.style.color="var(--good)";
-    hint.textContent=`✅ ${dateStr} 高知（${src}）：${WEATHER_INFO[WEATHER].emoji}${WEATHER}`+
-      `／降水${(precip||0).toFixed(1)}mm → 馬場想定「${TRACK}」`+(temp!=null?`／${Math.round(temp)}℃`:"")+
-      `　※馬場は降水量からの推測。実際の発表に合わせて手動調整可。`;
+    const snow=(code>=71&&code<=77)||code===85||code===86;
+    renderWx(); recompute(); save();
+    $("wxUndoBtn").hidden=false;
+    hint.style.color="var(--ok)";
+    hint.textContent=`✓ ${dateStr} 高知の予報：20時ごろ ${WEATHER}${snow?"（雪）":""}／0〜20時の雨量 ${precip.toFixed(1)}mm → 馬場は「${TRACK}」と推測。発表された馬場に合わせて直してください。`;
   }catch(e){
     hint.style.color="var(--warn)";
-    hint.textContent=`⚠ 自動取得に失敗（${e.message}）。オフラインの可能性。天気・馬場は手動で選んでください。`;
-  }finally{ btn.disabled=false; }
+    const msg = e.name==="AbortError"? "8秒たっても返事がありません。電波の良い所でもう一度押すか、天気と馬場を手で選んでください。"
+      : e.message==="RANGE"? (dateStr<todayStr()? `${dateStr} は過去の日付なので、予報が取れません。天気と馬場を手で選んでください。` : `${dateStr} の天気はまだ取れません（予報は16日先まで）。天気と馬場を手で選んでください。`)
+      : e.message==="NODATA"? "この日の予報データがありませんでした。天気と馬場を手で選んでください。"
+      : "天気を取れませんでした（ネットにつながっていないかもしれません）。天気と馬場を手で選んでください。";
+    hint.textContent="⚠ "+msg;
+  }finally{ clearTimeout(timer); btn.disabled=false; }
+}
+function undoWeather(){
+  if(!WX_PREV) return;
+  WEATHER=WX_PREV.w; TRACK=WX_PREV.t; WX_PREV=null;
+  renderWx(); recompute(); save();
+  $("wxUndoBtn").hidden=true;
+  $("wxHint").style.color=""; $("wxHint").textContent="取得前の天気と馬場に戻しました。";
 }
 
 /* ============================================================
-   🎲 運試し（完全ランダム3連単）
+   運試し（完全ランダム3連単）
    ============================================================ */
 let LUCK_PICKS=[];
 const LUCK_LINES=[
@@ -989,15 +1160,19 @@ const LUCK_LINES=[
   "サイコロの神様が微笑んでいる。",
   "余計な分析を捨てた者にこそ、女神は微笑む。"
 ];
-function luckHeads(){
-  let n=parseInt(document.getElementById("luckHeads").value,10);
-  if(!n||n<3) n=3; if(n>18) n=18;
-  return n;
+function intIn(id,min,max,def){
+  let n=parseInt($(id).value,10);
+  if(!n) n=def; n=Math.max(min,Math.min(max,n));
+  $(id).value=n; return n;
+}
+function luckPool(heads){
+  if(RACE) return RACE.horses.map(h=>h.num);        // 出走馬（取消を除く）の馬番から引く
+  const a=[]; for(let i=1;i<=heads;i++) a.push(i); return a;
 }
 function genRandomTrifectas(heads,count){
-  const res=[];
+  const res=[], base=luckPool(heads);
   for(let c=0;c<count;c++){
-    const pool=[]; for(let i=1;i<=heads;i++) pool.push(i);
+    const pool=[...base];
     for(let i=0;i<3;i++){ const j=i+Math.floor(Math.random()*(pool.length-i));
       const t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
     res.push([pool[0],pool[1],pool[2]]);
@@ -1005,65 +1180,137 @@ function genRandomTrifectas(heads,count){
   return res;
 }
 function luckChip(num){
-  let w={css:"#2a2350",txt:"#ece8ff"};
-  if(RACE){ const h=RACE.horses.find(x=>x.num===num); if(h) w=WAKU[h.waku]; }
-  return `<span class="umn" style="background:${w.css};color:${w.txt}">${num}</span>`;
+  const h=RACE? RACE.horses.find(x=>x.num===num):null;
+  if(h) return umChip(h);
+  return `<span class="umn num" style="background:var(--soft);color:var(--ink)">${num}</span>`;
 }
 function luckRowsHtml(picks, rolling){
-  return picks.map((p,i)=>`<div class="luckrow ${rolling?'rolling':'settled'}">
-     ${picks.length>1?`<span class="rk">${i+1}</span>`:''}
+  return picks.map((p,i)=>`<div class="luckrow ${rolling?"rolling":"settled"}">
+     ${picks.length>1?`<span class="rk num">${i+1}</span>`:""}
      ${luckChip(p[0])}<span class="arw">→</span>${luckChip(p[1])}<span class="arw">→</span>${luckChip(p[2])}
    </div>`).join("");
 }
 function rollLuck(){
-  const heads=luckHeads();
-  let count=parseInt(document.getElementById("luckCount").value,10)||1;
-  if(count<1)count=1; if(count>20)count=20;
-  document.getElementById("luckCount").value=count;
-  const box=document.getElementById("luckResult");
-  const btn=document.getElementById("luckBtn");
-  document.getElementById("luckFortune").textContent="";
-  document.getElementById("luckCopyBtn").style.display="none";
+  const heads=intIn("luckHeads",3,18,12);
+  const count=intIn("luckCount",1,20,1);
+  save();
+  const box=$("luckResult"), btn=$("luckBtn");
+  $("luckFortune").textContent="";
+  $("luckCopyBtn").hidden=true;
   btn.disabled=true;
+  const finish=()=>{
+    const picks=genRandomTrifectas(heads,count);
+    LUCK_PICKS=picks;
+    box.innerHTML=luckRowsHtml(picks, false);
+    btn.disabled=false;
+    $("luckCopyBtn").hidden=false;
+    const line=LUCK_LINES[Math.floor(Math.random()*LUCK_LINES.length)];
+    const f=dayFortune($("raceDate").value||todayStr());
+    $("luckFortune").innerHTML=`${line}　本日の吉色 <span class="swatch" style="background:${f.color.css}"></span>${f.color.n}・吉方位 ${f.dir}`;
+  };
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ finish(); return; }
   let ticks=0;
   const anim=setInterval(()=>{
     box.innerHTML=luckRowsHtml(genRandomTrifectas(heads,count), true);
-    if(++ticks>=12){
-      clearInterval(anim);
-      const picks=genRandomTrifectas(heads,count);
-      LUCK_PICKS=picks;
-      box.innerHTML=luckRowsHtml(picks, false);
-      btn.disabled=false;
-      document.getElementById("luckCopyBtn").style.display="";
-      const line=LUCK_LINES[Math.floor(Math.random()*LUCK_LINES.length)];
-      const f=dayFortune(document.getElementById("raceDate").value||todayStr());
-      document.getElementById("luckFortune").innerHTML=
-        `🔮 ${line}　／　本日の吉色 <span class="swatch" style="background:${f.color.css}"></span>${f.color.n}・吉方位 ${f.dir}`;
-      toast("🎲 運命の3連単を引き寄せた！");
-    }
+    if(++ticks>=12){ clearInterval(anim); finish(); }
   },55);
 }
 function copyLuck(){
   if(!LUCK_PICKS.length) return;
-  const txt=LUCK_PICKS.map(p=>`${p[0]}→${p[1]}→${p[2]}`).join("\n");
-  navigator.clipboard.writeText(txt)
-    .then(()=>toast("買い目をコピーしました")).catch(()=>toast("コピーに失敗しました"));
+  copyText("運試し 3連単\n"+LUCK_PICKS.map(p=>`${p[0]}→${p[1]}→${p[2]}`).join("\n"), "引いた買い目をコピーしました");
 }
 
 /* ============================================================
-   入出力
+   取り込み（AIの返事から出馬表を拾う）
    ============================================================ */
-/* AI返答が前後に説明文・コードフェンスを含んでいても、出馬表JSONだけ拾う */
-function parseLenient(raw){
-  let s=String(raw).trim().replace(/```json/gi,"```").replace(/```/g,"").trim();
-  try{ return JSON.parse(s); }catch(e){}
-  // 最も外側の { … } を抽出（"horses" を含む塊を優先）
-  const first=s.indexOf("{"), last=s.lastIndexOf("}");
-  if(first>=0 && last>first){
-    const slice=s.slice(first,last+1);
-    try{ return JSON.parse(slice); }catch(e){}
+/* 全角の数字・記号を半角に */
+function hankaku(s){ return String(s).replace(/[０-９．－，／]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)); }
+/* 「3.2倍」「１番人気」「1,234.5」なども数にする。読めなければ null */
+function toNum(v){
+  if(typeof v==="number") return Number.isFinite(v)?v:null;
+  if(v==null||typeof v==="object") return null;
+  const m=hankaku(v).replace(/,/g,"").match(/-?\d+(?:\.\d+)?/);
+  return m?Number(m[0]):null;
+}
+/* 出走取消・競走除外・中止の印（"scratched":true や、オッズ・備考の「取消」など） */
+function isScratched(h){
+  const f=getField(h,["scratched","scratch","取消","除外","cancelled","canceled","withdrawn"]);
+  if(f===true || /^(true|1|はい|yes)$/i.test(String(f??""))) return true;
+  // オッズ欄に「取消・除外」とある／状態・備考が「取消」「除外」などで始まる（「除外明け」は除く）
+  const odds=["odds","単勝","winodds","tansho"].map(k=>getField(h,[k])).filter(v=>typeof v==="string");
+  if(odds.some(v=>/取消|取り消し|除外|中止/.test(v))) return true;
+  const st=["status","note","remarks","備考","状態"].map(k=>getField(h,[k])).filter(v=>typeof v==="string").map(v=>v.trim());
+  return st.some(v=>/^(出走)?(取消|取り消し)|^(競走)?除外|^競走中止|^出走取りやめ/.test(v) && !/明け/.test(v));
+}
+function toStr(v){ return v==null? "" : (typeof v==="object"? "" : String(v).trim()); }
+/* 日付：2026-12-05 / 2026/12/5 / 2026年12月5日 / 20261205 */
+function normDate(v){
+  if(!v) return null;
+  const s=hankaku(v);
+  let m=s.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/) || s.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if(!m) return null;
+  const y=+m[1], mo=+m[2], d=+m[3];
+  if(mo<1||mo>12||d<1||d>31) return null;
+  return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+
+/* 対応するかっこの位置（文字列の中は数えない） */
+function matchClose(s, i){
+  let depth=0, inStr=false, q="";
+  for(let x=i;x<s.length;x++){
+    const c=s[x];
+    if(inStr){ if(c==="\\"){ x++; continue; } if(c===q) inStr=false; continue; }
+    if(c==='"'){ inStr=true; q=c; continue; }
+    if(c==="{"||c==="[") depth++;
+    else if(c==="}"||c==="]"){ depth--; if(depth===0) return x; }
   }
-  throw new Error("有効なJSONオブジェクトが見つかりませんでした");
+  return -1;
+}
+/* 末尾カンマ・// コメント・“”を直す */
+function cleanJson(s){
+  return s.replace(/[“”＂]/g,'"')
+          .replace(/(^|[^:"\\])\/\/[^\n]*/g,"$1")
+          .replace(/,\s*([}\]])/g,"$1");
+}
+function tryParse(s){
+  try{ return JSON.parse(s); }catch(e){}
+  try{ return JSON.parse(cleanJson(s)); }catch(e){}
+  return undefined;
+}
+/* 候補を順に試し、馬の配列が見つかった最初のものを使う */
+function parseRace(raw){
+  const s=String(raw);
+  const cands=[];
+  const re=/```[a-zA-Z]*\s*([\s\S]*?)```/g; let m;
+  while((m=re.exec(s))) cands.push(m[1]);
+  const body=s.replace(/```[a-zA-Z]*/g,"");
+  cands.push(body.trim());
+  for(let i=0;i<body.length;i++){
+    const c=body[i];
+    if(c!=="{" && c!=="[") continue;
+    const end=matchClose(body,i);
+    if(end<0) continue;
+    const chunk=body.slice(i,end+1);
+    if(tryParse(chunk)!==undefined){ cands.push(chunk); i=end; }
+  }
+  const loose=[];
+  for(let i=0;i<body.length;i++){
+    if(body[i]!=="{") continue;
+    const end=matchClose(body,i); if(end<0) continue;
+    const o=tryParse(body.slice(i,end+1));
+    if(o && looksLikeHorse(o)){ loose.push(o); i=end; }
+  }
+  let sawJson=false;
+  for(const c of cands){
+    const data=tryParse(c);
+    if(data===undefined||data===null||typeof data!=="object") continue;
+    sawJson=true;
+    const horses=findHorsesArray(data);
+    if(horses) return {data, horses};
+  }
+  if(loose.length>=3) return {data:{horses:loose}, horses:loose};
+  if(sawJson) throw new Error("データは読めましたが、馬の一覧（horses）が見つかりませんでした。AIに「horses の配列を含むJSONで」と頼み直してください。");
+  throw new Error("出馬表のデータ（{ から始まる部分）が見つかりませんでした。AIの返事を全部コピーできているか確かめるか、「AI用プロンプトをコピー」からやり直してください。");
 }
 
 /* キー名のゆらぎ吸収：英/日・スネークケース・大小無視で値を取る */
@@ -1074,7 +1321,6 @@ function getField(obj, aliases){
   for(const a of aliases){ const v=map[normKey(a)]; if(v!==undefined && v!==null && v!=="") return v; }
   return undefined;
 }
-/* 馬っぽいオブジェクト（名前か馬番らしきキーを持つ） */
 function looksLikeHorse(x){
   if(!x||typeof x!=="object"||Array.isArray(x)) return false;
   const ks=Object.keys(x).map(normKey);
@@ -1082,16 +1328,15 @@ function looksLikeHorse(x){
   const hasNum =ks.some(k=>/num|umaban|number|^no$|馬番|frame|waku|枠|odds|オッズ|人気|ninki|pop/.test(k));
   return hasName||hasNum;
 }
-/* 出走馬の配列を、キー名に関わらず探し出す */
+function horseArr(v){ return Array.isArray(v) && v.some(looksLikeHorse) ? v.filter(looksLikeHorse) : null; }
 function findHorsesArray(data){
   const aliases=["horses","umas","runners","entries","horselist","list","data","出走馬","馬","出走表","starters","field"];
-  for(const a of aliases){ const v=getField(data,[a]); if(Array.isArray(v)&&v.length&&looksLikeHorse(v[0])) return v; }
-  // 再帰探索：馬っぽいオブジェクトを要素に持つ最初の配列
+  for(const a of aliases){ const v=horseArr(getField(data,[a])); if(v) return v; }
   let found=null;
   (function walk(o){
     if(found||!o||typeof o!=="object") return;
     if(Array.isArray(o)){
-      if(o.length && looksLikeHorse(o[0])){ found=o; return; }
+      const v=horseArr(o); if(v){ found=v; return; }
       for(const e of o){ walk(e); if(found) return; }
       return;
     }
@@ -1099,68 +1344,173 @@ function findHorsesArray(data){
   })(data);
   return found;
 }
-/* recent（近走着順）を配列/文字列/オブジェクト配列いずれからでも数値配列に */
 function toRecent(v){
   if(v==null) return null;
   let arr;
-  if(Array.isArray(v)) arr=v.map(x=> (x&&typeof x==="object")? Number(x.finish||x.position||x.order||x.rank||x.着順||x.result||0) : Number(x));
-  else if(typeof v==="string") arr=v.split(/[^0-9]+/).filter(Boolean).map(Number);
+  if(Array.isArray(v)) arr=v.map(x=> (x&&typeof x==="object")? toNum(x.finish??x.position??x.order??x.rank??x.着順??x.result) : toNum(x));
+  else if(typeof v==="string") arr=hankaku(v).split(/[^0-9]+/).filter(Boolean).map(Number);
+  else if(typeof v==="number") arr=[v];
   else return null;
-  arr=arr.filter(n=>Number.isFinite(n)&&n>0);
+  arr=arr.filter(n=>Number.isFinite(n)&&n>0&&n<=18);
   return arr.length? arr : null;
 }
 
-function loadData(){
-  const raw=document.getElementById("jsonInput").value.trim();
-  const err=document.getElementById("errBox"); err.textContent="";
-  if(!raw){ err.textContent="JSONを貼り付けてください。"; return; }
-  let data;
-  try{ data=parseLenient(raw); }
-  catch(e){ err.textContent="JSONの解析に失敗しました：\n"+e.message+"\n（出馬表のJSON部分が含まれているかご確認ください）"; return; }
-  const horses=findHorsesArray(data);
-  if(!Array.isArray(horses)||!horses.length){
-    err.textContent="出馬表（馬の配列）が見つかりませんでした。\n検出した最上位キー：["+Object.keys(data).join(", ")+"]\nAIに「horses 配列を持つJSONで」と頼むか、このJSONをそのまま開発者に共有してください。";
+function showErr(msgs){
+  $("errList").innerHTML=msgs.map(m=>`<li>${escapeHtml(m)}</li>`).join("");
+  $("errBox").hidden=false; $("jsonField").classList.add("err");
+  $("errBox").focus({preventScroll:false});
+}
+function clearMsgs(){
+  $("errBox").hidden=true; $("jsonField").classList.remove("err"); $("trifWarn").hidden=true;
+  $("reportBox").hidden=true; $("warnBox").hidden=true;
+}
+function hideResults(){
+  $("trifCard").hidden=true; $("rankCard").hidden=true; $("emptyCard").hidden=false; updateJump();
+}
+
+function loadData(opts){
+  opts=opts||{};
+  clearMsgs();
+  const raw=$("jsonInput").value.trim();
+  RACE=null; hideResults();
+  if(!raw){ showErr(["出馬表のデータが空です。AIの返事を、そのまま上の欄に貼ってください。"]); return false; }
+  try{
+    const {data, horses:rawHorses}=parseRace(raw);
+    const warns=[];
+    const raceObj=getField(data,["race","レース","raceinfo"]);
+    const race=(raceObj&&typeof raceObj==="object"&&!Array.isArray(raceObj))? raceObj : {};
+    const dateRaw=getField(race,["date","日付","racedate","開催日"]) ?? getField(data,["date","日付","開催日"]);
+    let dateStr=normDate(dateRaw);
+    if(dateRaw && !dateStr) warns.push(`日付「${toStr(dateRaw)}」が読めなかったので、開催日は ${$("raceDate").value||todayStr()} のままにしました。`);
+    if(dateStr) $("raceDate").value=dateStr;
+    dateStr=$("raceDate").value||todayStr();
+    const raceYear=parseInt(dateStr.slice(0,4),10);
+    const total=rawHorses.length;
+    let list=rawHorses.map((h,i)=>{
+      let num=toNum(getField(h,["num","umaban","horsenumber","number","no","馬番","horseno"]));
+      num=(num&&num>=1&&num<=18)? Math.round(num) : i+1;
+      let waku=toNum(getField(h,["waku","wakuno","frame","framenumber","bracket","枠番","枠","frameno"]));
+      waku=(waku&&waku>=1&&waku<=8)? Math.round(waku) : wakuFromNum(num,total);
+      const sexAge=toStr(getField(h,["sexage","seirei","性齢","sexandage"]));
+      let odds=toNum(getField(h,["odds","winodds","oddswin","単勝","単勝オッズ","tansho"]));
+      if(odds!=null && odds<1) odds=null;
+      let pop=toNum(getField(h,["pop","popularity","ninki","人気","人気順"]));
+      pop=(pop&&pop>=1)? Math.round(pop) : null;
+      return {
+        num, waku,
+        name:toStr(getField(h,["name","horsename","umamei","馬名"]))||"（名前なし）",
+        sexAge,
+        jockey:toStr(getField(h,["jockey","kishu","騎手","鞍上","jockeyname"])),
+        odds, pop,
+        recent:toRecent(getField(h,["recent","recentfinishes","recentresults","kinso","近走","近5走","last5","着順","results","着順履歴"])),
+        birthYear: birthYearFromSexAge(sexAge, raceYear),
+        scratched: isScratched(h)
+      };
+    });
+    const scr=list.filter(h=>h.scratched);
+    if(scr.length){
+      list=list.filter(h=>!h.scratched);
+      warns.push(`出走取消・除外の馬を外しました：${scr.map(h=>h.num+"番 "+h.name).join("、")}。`);
+    }
+    const seen={}, dupH=[];
+    list=list.filter(h=>{ if(seen[h.num]){ dupH.push(h); return false; } seen[h.num]=1; return true; });
+    if(dupH.length) warns.push(`馬番が重なっていたので、あとの方を外しました：${dupH.map(h=>h.num+"番 "+h.name).join("、")}。AIの読み違いかもしれません。出馬表と見比べて、必要ならデータを直してください。`);
+    if(list.length<3) throw new Error(`読み取れた馬が${list.length}頭だけでした。3連単には3頭以上が必要です。AIの返事に全頭が入っているか確かめてください。`);
+    const noOdds=list.filter(h=>!h.odds);
+    if(noOdds.length===list.length) warns.push("オッズが1頭も読めませんでした。市場の軸は人気順だけで計算しています。");
+    else if(noOdds.length) warns.push(`オッズが読めなかった馬：${noOdds.map(h=>h.num+"番").join("・")}。この馬の市場の見込みは、ほかの馬の真ん中くらいとして計算しています。`);
+    const noRecent=list.filter(h=>!h.recent).length;
+    if(noRecent===list.length) warns.push("近走の着順が読めなかったので、実力の軸は騎手・枠だけで見ています。");
+
+    RACE={race, horses:list};
+    $("luckHeads").value=list.length;
+    recompute();
+    $("reportBox").className="note ok";
+    $("reportBox").innerHTML=`<b class="h">✓ ${list.length}頭を読み取りました</b>オッズ ${list.length-noOdds.length}頭・人気 ${list.filter(h=>h.pop).length}頭・近走 ${list.length-noRecent}頭 ／ 開催日 ${escapeHtml(dateStr)}`;
+    $("reportBox").hidden=false;
+    if(warns.length){
+      $("warnBox").innerHTML=`<b class="h">⚠ 確かめてほしいこと</b><ul>${warns.map(w=>`<li>${escapeHtml(w)}</li>`).join("")}</ul>`;
+      $("trifWarn").innerHTML=`<b class="h">⚠ 読み取りで確かめてほしいことが${warns.length}件あります</b>${escapeHtml(warns[0])}${warns.length>1?`<br><a href="#inCard">ほか${warns.length-1}件を見る</a>`:""}`;
+      $("trifWarn").hidden=false;
+      $("warnBox").hidden=false;
+    }
+    save();
+    if(!opts.quiet){
+      $("trifCard").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+    return true;
+  }catch(e){
+    RACE=null; hideResults();
+    showErr([e && e.message ? e.message : String(e)]);
+    save();
+    return false;
+  }
+}
+
+async function pasteAndGo(){
+  if(!navigator.clipboard || !navigator.clipboard.readText){
+    showErr(["この端末ではボタンからの貼り付けが使えません。入力欄を長押しして「ペースト」してから「買い目を出す」を押してください。"]);
     return;
   }
-  const race=data.race||data.レース||data.raceInfo||{};
-  const dateStr=getField(race,["date","日付","racedate"]) || getField(data,["date","日付"]) ||
-                document.getElementById("raceDate").value || todayStr();
-  document.getElementById("raceDate").value=dateStr;
-  const raceYear=parseInt(String(dateStr).slice(0,4),10);
-  const total=horses.length;
-  RACE={ race, horses: horses.map((h,i)=>{
-    const num=Number(getField(h,["num","umaban","horsenumber","number","no","馬番","horseno"]))|| (i+1);
-    const waku=Number(getField(h,["waku","wakuno","frame","framenumber","bracket","枠番","枠","frameno"]))|| wakuFromNum(num,total);
-    const sexAge=getField(h,["sexage","seirei","性齢","sexandage"])||"";
-    return {
-      num, waku:Math.min(8,Math.max(1,waku||1)),
-      name:String(getField(h,["name","horsename","umamei","馬名"])||"（無名）"),
-      sexAge,
-      jockey:getField(h,["jockey","kishu","騎手","鞍上","jockeyname"])||"",
-      weight:getField(h,["weight","kinryo","斤量","impost","carriedweight","負担重量"])||null,
-      odds:Number(getField(h,["odds","winodds","oddswin","単勝","単勝オッズ","tansho"]))||null,
-      pop:Number(getField(h,["pop","popularity","ninki","人気","人気順"]))||null,
-      recent:toRecent(getField(h,["recent","recentfinishes","recentresults","kinso","近走","近5走","last5","着順","results","着順履歴"])),
-      birthYear: birthYearFromSexAge(sexAge, raceYear)
-    };
-  })};
-  document.getElementById("luckHeads").value=RACE.horses.length;  // 運試しの頭数も同期
-  recompute();
-  toast("生成完了！3連単の買い目を表示しました 🔥");
-  document.getElementById("resultCard").scrollIntoView({behavior:"smooth"});
+  try{
+    const t=await navigator.clipboard.readText();
+    if(!t || !t.trim()){ showErr(["コピーされている文字がありません。AIの返事をコピーしてから押してください。"]); return; }
+    $("jsonInput").value=t;
+    loadData();
+  }catch(e){
+    showErr(["貼り付けが許可されませんでした。入力欄を長押しして「ペースト」してから「買い目を出す」を押してください。"]);
+  }
 }
 
 function clearAll(){
-  document.getElementById("jsonInput").value="";
-  document.getElementById("errBox").textContent="";
-  RACE=null;
-  document.getElementById("resultCard").classList.add("hidden");
-  document.getElementById("trifCard").classList.add("hidden");
+  const prev=$("jsonInput").value;
+  if(!prev.trim() && !RACE) return;
+  $("jsonInput").value="";
+  RACE=null; clearMsgs(); hideResults(); save();
+  toast("貼ったデータを消しました", {label:"元に戻す", fn:()=>{ $("jsonInput").value=prev; loadData({quiet:true}); }});
 }
 
 function loadSample(){
-  document.getElementById("jsonInput").value=JSON.stringify(SAMPLE,null,2);
+  $("jsonInput").value=JSON.stringify(SAMPLE,null,2);
   loadData();
+}
+
+/* ============================================================
+   保存（この端末の localStorage だけ）
+   ============================================================ */
+const SAVE_KEY="kochiFinal.v2";
+function save(){
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      json:$("jsonInput").value, w:W, pts:TRIF_POINTS, stake:STAKE, date:$("raceDate").value,
+      weather:WEATHER, track:TRACK, luckHeads:$("luckHeads").value, luckCount:$("luckCount").value, at:Date.now()
+    }));
+  }catch(e){}
+}
+function restore(){
+  let d=null;
+  try{ d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"); }catch(e){}
+  if(!d) return;
+  if(Array.isArray(d.w)&&d.w.length===3){ W=d.w.map(x=>Math.max(0,Math.min(100,Number(x)||0))); $("sKin").value=W[0]; $("sMkt").value=W[1]; $("sOcc").value=W[2]; }
+  if(d.pts){ TRIF_POINTS=Math.max(3,Math.min(300,parseInt(d.pts,10)||30)); $("trifPts").value=TRIF_POINTS; }
+  if(d.stake){ STAKE=Math.max(100,Math.min(100000,parseInt(d.stake,10)||100)); $("stake").value=STAKE; }
+  if(WEATHER_OPTS.includes(d.weather)) WEATHER=d.weather;
+  if(TRACK_OPTS.includes(d.track)) TRACK=d.track;
+  if(d.luckHeads) $("luckHeads").value=d.luckHeads;
+  if(d.luckCount) $("luckCount").value=d.luckCount;
+  if(d.date) $("raceDate").value=d.date;
+  if(d.json && d.json.trim()){
+    $("jsonInput").value=d.json;
+    const savedDate=d.date;
+    if(loadData({quiet:true})){
+      if(savedDate && savedDate!==$("raceDate").value){ $("raceDate").value=savedDate; recompute(); save(); }
+      const when=d.at? new Date(d.at):null;
+      const whenTxt=when? `${when.getMonth()+1}/${when.getDate()} ${String(when.getHours()).padStart(2,"0")}:${String(when.getMinutes()).padStart(2,"0")}` : "";
+      const r=$("reportBox");
+      r.className="note info";
+      r.innerHTML=`<b class="h">前回のデータを開きました${whenTxt?`（${whenTxt} 保存）`:""}</b>開催日は ${escapeHtml($("raceDate").value)} です。別のレースなら、新しいデータを貼り直してください。`;
+    }
+  }
 }
 
 /* ---- ユーティリティ ---- */
@@ -1169,18 +1519,42 @@ function todayStr(){
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function toast(msg){
-  const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
-  setTimeout(()=>t.classList.remove("show"),2200);
+function toast(msg, action){
+  const t=$("toast"); t.innerHTML="";
+  const sp=document.createElement("span"); sp.textContent=msg; t.appendChild(sp);
+  if(action){
+    const b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent=action.label;
+    b.onclick=()=>{ t.classList.remove("show"); action.fn(); };
+    t.appendChild(b);
+  }
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t=setTimeout(()=>t.classList.remove("show"), action?7000:2200);
 }
-function copyPrompt(){
-  navigator.clipboard.writeText(document.getElementById("aiPrompt").textContent)
-    .then(()=>toast("プロンプトをコピーしました")).catch(()=>toast("コピーに失敗しました"));
+function copyText(txt, okMsg){
+  const fallback=()=>{
+    const ta=document.createElement("textarea"); ta.value=txt; ta.setAttribute("readonly","");
+    ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+    ta.remove();
+    toast(ok? okMsg : "コピーできませんでした。長押しで選んでコピーしてください");
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast(okMsg)).catch(fallback);
+  }else fallback();
 }
+function copyPrompt(){ copyText($("aiPrompt").textContent, "プロンプトをコピーしました。スクショと一緒にAIへ送ってください"); }
 
+/* 「買い目へ」ボタン（スマホで買い目が画面より下にあるときだけ） */
+let TRIF_VISIBLE=false;
+function updateJump(){
+  const show=!$("trifCard").hidden && !TRIF_VISIBLE && $("trifCard").getBoundingClientRect().top>window.innerHeight;
+  $("jumpBtn").hidden=!show;
+}
 /* ---- AI用プロンプト ---- */
 const AI_PROMPT=`添付した高知競馬ファイナルレースの出馬表スクショを読み取り、下記JSON形式【のみ】を出力してください（説明文不要）。
 読み取れない項目は省略可。馬名はカタカナ、recent は近走着順を新しい順で。
+出走取消・競走除外の馬は "scratched": true を付けてください。
 
 {
   "race": { "name": "一発逆転ファイナルレース", "date": "YYYY-MM-DD", "course": "高知", "distance": "ダ1300m" },
@@ -1211,12 +1585,39 @@ const SAMPLE={
 };
 
 /* ---- 初期化 ---- */
-document.getElementById("aiPrompt").textContent=AI_PROMPT;
-document.getElementById("raceDate").value=todayStr();
+$("aiPrompt").textContent=AI_PROMPT;
+$("raceDate").value=todayStr();
+$("goBtn").onclick=()=>loadData();
+$("pasteBtn").onclick=pasteAndGo;
+$("copyPromptBtn").onclick=copyPrompt;
+$("sampleBtn").onclick=loadSample;
+$("clearBtn").onclick=clearAll;
+["sKin","sMkt","sOcc"].forEach(id=>$(id).addEventListener("input",onAxes));
+document.querySelectorAll("#presetSeg button").forEach(b=>b.onclick=()=>setAxes(...b.dataset.w.split(",").map(Number)));
+$("trifPts").addEventListener("change",onPtsChange);
+$("stake").addEventListener("change",onStakeChange);
+$("raceDate").addEventListener("change",()=>{ recompute(); save(); });
+$("wxBtn").onclick=fetchWeather;
+$("wxUndoBtn").onclick=undoWeather;
+$("luckBtn").onclick=rollLuck;
+$("luckCopyBtn").onclick=copyLuck;
+["luckHeads","luckCount"].forEach(id=>$(id).addEventListener("change",save));
+let saveTimer=null;
+$("jsonInput").addEventListener("input",()=>{ clearTimeout(saveTimer); saveTimer=setTimeout(save,400); });
+$("rankList").addEventListener("click",e=>{ const b=e.target.closest(".rk-row"); if(b) toggleDetail(b); });
+$("plans").addEventListener("click",e=>{
+  const b=e.target.closest("[data-copy]"); if(!b) return;
+  copyText(PLAN_TEXT[b.dataset.copy]||"", "買い目をコピーしました");
+});
+if("IntersectionObserver" in window){
+  new IntersectionObserver(es=>{ TRIF_VISIBLE=es[0].isIntersecting; updateJump(); }).observe($("trifCard"));
+}
+window.addEventListener("scroll",()=>updateJump(),{passive:true});
+
+restore();
 updateAxPct();
-renderPtChips();
-renderWxChips();
+renderPtSeg();
+renderWx();
 </script>
-<div style="text-align:center;padding:16px 0 20px;"><img src="hm-works-logo.jpg" alt="H.M Works" style="height:44px;border-radius:8px;" onerror="this.style.display='none'"></div>
 </body>
 </html>
