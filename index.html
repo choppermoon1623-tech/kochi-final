@@ -356,9 +356,26 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
     <p class="lead">変えるとすぐ買い目に反映されます。</p>
 
     <div class="grp">
-      <h3>何を信じるか（3つの割合）</h3>
+      <h3>予想のしかた</h3>
+      <div class="seg" id="modeSeg" role="group" aria-label="予想のしかた">
+        <button type="button" data-mode="serious">本気モード</button>
+        <button type="button" data-mode="play">お遊びモード</button>
+      </div>
+      <div id="seriousPanel" style="margin-top:var(--s3)">
+        <p class="small" style="margin:0 0 var(--s2)">1着の確率は<b>オッズ（市場）を土台</b>に、過去のレースから学んだ「実力」（近5走のタイム差・着順・人気・クラス・先行力・騎手ほか）を、好みで上乗せできます。答え合わせでは上乗せしてもオッズとほぼ同じ精度だったので、既定は0%です。占いは確率に混ぜず、馬ごとの見立てに並べるだけです。</p>
+        <div class="axes">
+          <div class="ax kin"><label for="sSkill">実力の上乗せ（0%＝オッズどおり）</label><span class="pct num" id="pSkill">0%</span>
+            <input type="range" id="sSkill" min="0" max="200" step="25" value="0"></div>
+        </div>
+        <details class="more" id="btBox">
+          <summary>このエンジンの成績（過去のレースで答え合わせ）</summary>
+          <div class="in small" id="btBody"></div>
+        </details>
+      </div>
+      <div id="playPanel" hidden style="margin-top:var(--s3)">
+      <p class="small" style="margin:0 0 var(--s2)">実力・市場・占いの3つを好きな割合で混ぜます。占いを混ぜるほど当たりにくくなりますが、それも味のうちです。</p>
       <div class="axes">
-        <div class="ax kin"><label for="sKin">ガチ実力（近5走のタイム差・着順・クラス・先行力）</label><span class="pct num" id="pKin">25%</span>
+        <div class="ax kin"><label for="sKin">ガチ実力（過去のレースから学んだ点）</label><span class="pct num" id="pKin">25%</span>
           <input type="range" id="sKin" min="0" max="100" step="5" value="25"></div>
         <div class="ax mkt"><label for="sMkt">市場（オッズ・人気）</label><span class="pct num" id="pMkt">40%</span>
           <input type="range" id="sMkt" min="0" max="100" step="5" value="40"></div>
@@ -374,19 +391,8 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
           <button type="button" data-w="10,30,60">オカルト寄り</button>
         </div>
       </div>
-      <details class="more">
-        <summary>過去45レースで答え合わせした結果</summary>
-        <div class="in small">
-          <p style="margin:0 0 var(--s2)">2026年6月〜12月の高知ファイナル45レースで、勝ち馬にどれだけ確率を付けられたかを比べました（数字が小さいほど良い）。</p>
-          <ul style="margin:0;padding-left:1.2em">
-            <li>みな同じ確率：2.45</li>
-            <li>近5走の実力だけ：2.30（当てずっぽうよりは当たる。高知は<b>先行する馬</b>が残りやすい）</li>
-            <li>オッズ（市場）だけ：2.16</li>
-            <li>市場80%＋実力20%：2.16（ほとんど変わらない＝近走はオッズにほぼ織り込み済み）</li>
-          </ul>
-          <p style="margin:var(--s2) 0 0">「データ重視」はこの結果からの割合です。45レースは少ないので、差は目安として見てください。占いは当たりを良くするものではなく、遊びの味付けです。</p>
-        </div>
-      </details>
+      <p class="small" style="margin:var(--s2) 0 0">お遊びモードの割合は好みで決めてください。答え合わせでは、いちばん当たるのは「オッズ（市場）だけ」に近い設定でした（数字は本気モードの「このエンジンの成績」）。占いは当たりを良くするものではなく、遊びの味付けです。</p>
+      </div>
     </div>
 
     <div class="grp">
@@ -399,6 +405,12 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
           <div class="inline"><input type="number" id="trifPts" min="3" max="300" step="1" value="30" inputmode="numeric"><span>点</span></div></div>
         <div class="field"><label for="stake">1点の金額</label>
           <div class="inline"><input type="number" id="stake" min="100" max="100000" step="100" value="100" inputmode="numeric"><span>円</span></div></div>
+        <div class="field wide"><span class="lbl" id="stakeModeLbl">お金の配り方（AI本線・妙味買い）</span>
+          <div class="seg" id="stakeSeg" role="group" aria-labelledby="stakeModeLbl">
+            <button type="button" data-sm="flat">全部同じ金額</button>
+            <button type="button" data-sm="even">払戻をそろえる</button>
+          </div>
+          <p class="small" style="margin:var(--s1) 0 0">「払戻をそろえる」は、どれが当たっても払戻が近くなるよう、低いオッズの目に多く配ります（合計はほぼ同じ）。</p></div>
         <div class="field wide"><label for="raceDate">開催日（占いと天気の基準）</label>
           <input type="date" id="raceDate"></div>
       </div>
@@ -442,7 +454,7 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
     </div>
     <div class="note warn" id="trifWarn" hidden style="margin:0 0 var(--s4)"></div>
     <div class="plans" id="plans"></div>
-    <p class="small caution">「分岐」＝AIの確率が正しいとしたときに損をしない最低のオッズ（確率の逆数）。あくまで目安で、確率そのものが外れることもあります。高知の3連単は払戻率77%なので、ふつうはこれより低いオッズが付きます。分岐を上回るオッズの組だけ拾うのも手です。</p>
+    <p class="small caution">「分岐」＝AIの確率が正しいとしたときに損をしない最低のオッズ（確率の逆数）。あくまで目安で、確率そのものが外れることもあります。高知の3連単はオッズの逆数の合計から見て払戻率およそ77%なので、ふつうはこれより低いオッズが付きます。「妙味買い」は、オッズに対してAIの確率が高い目を選びます。オッズは公式の3連単オッズ（読めなかったときは単勝オッズからの推定）です。</p>
   </section>
 
   <!-- ④ ランキング -->
@@ -740,9 +752,121 @@ const TRACK_OPTS=["良","稍重","重","不良"];
 let WEATHER="";      // ""=指定なし
 let TRACK="良";
 
+/* ENGINE:BEGIN ─ 予想エンジン本体。_work/backtest/train.mjs も、この印の間をそのまま読んで使う。
+   馬ごとの特徴量 → 実力の点 s（条件付きロジットの係数 beta）→ 市場と合わせて 1着確率
+   log p ∝ a·log(市場確率) + b·s  → 2着・3着を割り引いた Plackett-Luce で3連単の確率 */
+/* MODEL:BEGIN */
+const MODEL={"v":"2026-12-05","trained":"2025-01-01〜2026-12-05","nRaces":2201,"feat":["diffW","rankW","popW","lastDiff","bestDiff","top3","clsW","l3rel","front","frontRk","loneFront","crowdFront","restLong","restLog","nRuns","age","female","kin","kinDiff","jkChange","jmark","jkRate","waku1","waku8","distChg","notKochi"],"mean":[1.6104,0.502,0.5096,1.6107,0.664,1.4025,-0.1677,0.0081,0.5461,0.4998,0.0314,0.2437,0.0348,2.8617,4.7915,5.3591,0.2848,0.9046,0.042,0.4702,0.1595,-2.4627,0.0986,0.176,1.3713,0.1015],"sd":[0.7801,0.2117,0.248,1.1363,0.7027,1.3227,1.2074,1.014,0.2213,0.3195,0.1744,0.7331,0.1832,0.5303,0.6541,2.0635,0.4513,1.3019,0.8807,0.4991,0.3662,0.618,0.2981,0.3808,1.3159,0.2458],"beta":[0.0204,-0.2376,-0.1592,-0.1511,-0.0604,0.0842,-0.1084,-0.3691,-0.2543,-0.1463,0.0003,-0.0465,-0.0116,0.03,-0.0846,0.0029,-0.0624,0.0746,-0.0305,-0.0203,0.0522,0.4082,-0.0357,0.0942,-0.0265,0.2825],"a":1.035,"b":0,"bRef":0.1013,"tri":{"lam2":0.8,"lam3":0.6},"jk":{"_default":0.1011,"阿部基":0.044,"妹尾浩":0.0826,"永森大":0.2249,"石本純":0.0214,"大澤誠":0.0278,"西森将":0.0299,"井上瑛":0.1519,"吉原寛":0.2092,"赤岡修":0.2656,"岡遼太":0.1065,"林謙佑":0.0566,"岡村卓":0.1019,"松井伸":0.0718,"佐原秀":0.106,"宮川実":0.2529,"畑中信":0.0623,"郷間勇":0.0863,"濱尚美":0.0645,"城野慈":0.0706,"多田誠":0.1376,"山崎雅":0.0836,"岩本怜":0.0655,"加藤翔":0.0831,"中島龍":0.0588,"木村直":0.0353,"塚本征":0.1305,"近藤翔":0.0862,"吉村智":0.1293,"仲原大":0.0689,"上田将":0.0593,"中島良":0.0555,"葛山晃":0.0516,"岩橋勇":0.0794,"渡邊竜":0.1134,"山田貴":0.0892,"塚本直":0.0386,"新庄海":0.068},"R3":0.77,"bt":{"from":"2026-08-01","to":"2026-12-05","all":{"n":334,"uni":2.289,"skill":1.758,"mkt":1.512,"eng":1.514,"diff":0.0024,"ci":[-0.003,0.008],"tri":[4.981,4.914],"c30":[51.9,53.6],"cal":[[0,0.05,1.7,1.7,1869],[0.05,0.1,7.2,7,484],[0.1,0.2,14.1,14.2,478],[0.2,0.35,26.7,24.7,259],[0.35,1,52,54,252]]},"fin":{"n":29,"uni":2.446,"skill":2.368,"mkt":2.11,"eng":2.119,"diff":0.0096,"ci":[-0.013,0.032],"tri":[6.253,6.241],"c30":[17.7,20.7],"cal":[[0,0.05,2.7,3.1,131],[0.05,0.1,7.3,9.3,86],[0.1,0.2,13.6,11.3,97],[0.2,0.35,25.7,16.7,18],[0.35,1,44.9,100,3]]}}};
+/* MODEL:END */
+const ENG=(()=>{
+  const z2h=s=>String(s||"").replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[－−‐]/g,"-");
+  function classLv(name){
+    const m=z2h(name).replace(/\s/g,"").match(/(A|B|C)([123])?-?(\d+)?/);
+    if(!m) return null;
+    const base=m[1]==="A"?5:m[1]==="B"?4:m[2]==="1"?3:m[2]==="2"?2:1;
+    return base*100-Math.min(m[3]?Number(m[3]):10,40);
+  }
+  const jkKey=s=>String(s||"").replace(/[▲△☆◇★◆\s]/g,"").slice(0,3);
+  const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000);
+  const clip=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+  const wavg=(arr,f)=>{ let n=0,d=0; arr.forEach((r,k)=>{ const v=f(r); if(v==null||!isFinite(v)) return; const w=Math.pow(0.8,k); n+=v*w; d+=w; }); return d? n/d : null; };
+  const front1=r=>(r.pass&&r.field)? Number(String(r.pass).split("-")[0])/r.field : null;
+  const avg=a=>a.length? a.reduce((x,y)=>x+y,0)/a.length : null;
+
+  /* 特徴量の名前と作り方（欠けているものは null → 学習時の平均で埋める） */
+  const FEAT=[
+    ["diffW",   (c)=>wavg(c.P, r=>r.diff==null?null:clip(r.diff,-1,4))],          // 勝ち馬とのタイム差（重みつき平均）
+    ["rankW",   (c)=>wavg(c.P, r=>(r.rank-1)/Math.max(r.field-1,1))],             // 着順の位置（0=1着）
+    ["popW",    (c)=>wavg(c.P, r=>r.pop? (r.pop-1)/Math.max(r.field-1,1) : null)],// 前走までの人気（当時の市場の評価）
+    ["lastDiff",(c)=>c.P[0]&&c.P[0].diff!=null? clip(c.P[0].diff,-1,4) : null],
+    ["bestDiff",(c)=>c.P.length? Math.min(...c.P.map(r=>r.diff==null?9:clip(r.diff,-1,4))) : null],
+    ["top3",    (c)=>c.P.filter(r=>r.rank<=3).length],
+    ["clsW",    (c)=>c.today.clsLv==null? null : wavg(c.P, r=>r.clsLv==null?null:clip((r.clsLv-c.today.clsLv)/10,-3,3))],
+    ["l3rel",   (c)=>c.l3==null||c.fieldL3==null? null : clip(c.l3-c.fieldL3,-3,3)],
+    ["front",   (c)=>c.front],
+    ["frontRk", (c)=>c.frontRk],                                                    // 今日の相手の中での先行順（0=いちばん前）
+    ["loneFront",(c)=>c.front!=null && c.front<=0.3 && c.nFront===1 ? 1 : 0],     // 先行型が自分だけ
+    ["crowdFront",(c)=>c.front!=null && c.front<=0.3 ? c.nFront-1 : 0],           // 先行型の自分以外の頭数
+    ["restLong",(c)=>c.rest!=null && c.rest>60 ? 1 : 0],
+    ["restLog", (c)=>c.rest==null? null : Math.log(1+clip(c.rest,0,365))],
+    ["nRuns",   (c)=>c.P.length],
+    ["age",     (c)=>c.age],
+    ["female",  (c)=>/牝/.test(c.h.sexAge||"")? 1 : 0],
+    ["kin",     (c)=>c.h.weight? c.h.weight-55 : null],
+    ["kinDiff", (c)=>c.h.weight && c.P[0] && c.P[0].kin? c.h.weight-c.P[0].kin : null],
+    ["jkChange",(c)=>c.P[0]&&c.P[0].jockey? (jkKey(c.P[0].jockey)!==jkKey(c.h.jockey)?1:0) : null],
+    ["jmark",   (c)=>c.h.jmark? 1 : 0],
+    ["jkRate",  (c)=>Math.log(MODEL.jk[jkKey(c.h.jockey)]||MODEL.jk._default||0.08)],
+    ["waku1",   (c)=>c.h.waku===1? 1 : 0],
+    ["waku8",   (c)=>c.h.waku===8? 1 : 0],
+    ["distChg", (c)=>c.P[0]&&c.P[0].dist&&c.today.dist? Math.abs(c.today.dist-c.P[0].dist)/100 : null],
+    ["notKochi",(c)=>c.P.length? c.P.filter(r=>r.venue&&!/高知/.test(r.venue)).length/c.P.length : null],
+  ];
+
+  /* レース全体を見て、1頭ずつの特徴量（生の値）を作る */
+  function rawFeatures(horses, race){
+    const today={date:race.date, dist:Number(String(race.distance||race.dist||"").replace(/\D/g,""))||null,
+                 clsLv: race.clsLv!=null? race.clsLv : classLv(race.name)};
+    const base=horses.map(h=>{
+      const P=(h.past||[]).filter(r=>r&&r.rank&&r.field).slice(0,5);
+      const l3=avg((h.past||[]).slice(0,5).map(r=>r.last3f).filter(x=>x>30&&x<50));
+      const fr=avg(P.map(front1).filter(x=>x!=null&&isFinite(x)));
+      const rest=(h.past&&h.past[0]&&h.past[0].date&&today.date)? days(h.past[0].date, today.date) : null;
+      const am=String(h.sexAge||"").match(/(\d+)/);
+      return {h, P, l3, front:fr, rest, age: am? Number(am[1]) : null, today};
+    });
+    const l3s=base.map(c=>c.l3).filter(x=>x!=null);
+    const fieldL3=avg(l3s);
+    const fronts=base.map(c=>c.front).filter(x=>x!=null).sort((a,b)=>a-b);
+    const nFront=base.filter(c=>c.front!=null&&c.front<=0.3).length;
+    base.forEach(c=>{
+      c.fieldL3=fieldL3; c.nFront=nFront;
+      c.frontRk= c.front==null||fronts.length<2? null : fronts.indexOf(c.front)/(fronts.length-1);
+    });
+    return base.map(c=>FEAT.map(([,f])=>{ const v=f(c); return (v==null||!isFinite(v))? null : v; }));
+  }
+
+  /* 学習済みの係数で、実力の点 s（大きいほど強い）を出す */
+  function skills(horses, race){
+    const X=rawFeatures(horses, race);
+    if(!MODEL.beta.length) return horses.map(()=>0);
+    const idx=MODEL.feat.map(n=>FEAT.findIndex(f=>f[0]===n));
+    return X.map(x=>idx.reduce((s,fi,k)=>{
+      const v=fi<0||x[fi]==null? MODEL.mean[k] : x[fi];
+      return s+MODEL.beta[k]*(v-MODEL.mean[k])/(MODEL.sd[k]||1);
+    },0));
+  }
+  function softmax(z){ const m=Math.max(...z); const e=z.map(v=>Math.exp(v-m)); const s=e.reduce((a,b)=>a+b,0); return e.map(v=>v/s); }
+  function marketProbs(horses){
+    const inv=horses.map(h=>h.odds? 1/h.odds : null);
+    const known=inv.filter(x=>x!=null).sort((a,b)=>a-b);
+    if(known.length<2) return null;
+    const med=known[Math.floor(known.length/2)];
+    const f=inv.map(x=>x==null? med : x), s=f.reduce((a,b)=>a+b,0);
+    return f.map(x=>x/s);
+  }
+  /* 1着確率。オッズがあれば a·log(市場)+b·実力。bMul は「実力の上乗せ」（0＝学習どおり、1＝調整期間でいちばん良かった量 bRef を足す）。
+     オッズがなければ実力だけで決める */
+  function winProbs(horses, race, bMul){
+    const s=skills(horses, race), m=marketProbs(horses), k=bMul==null?0:bMul;
+    if(!m) return {p:softmax(s), s, m:null};
+    const b=MODEL.b+(MODEL.bRef||0)*k;
+    return {p:softmax(m.map((q,i)=>MODEL.a*Math.log(q)+b*s[i])), s, m};
+  }
+  /* 2着・3着を割り引いた PL。t=triPrep(p) を作ってから triProb(i,j,k,t) */
+  function triPrep(p, tri){
+    const T=tri||MODEL.tri;
+    const pw=l=>{ const q=p.map(x=>Math.pow(Math.max(x,1e-9),l)); const s=q.reduce((a,b)=>a+b,0); return q.map(x=>x/s); };
+    return {p1:p, p2:pw(T.lam2), p3:pw(T.lam3)};
+  }
+  function triProb(i,j,k,t){ return t.p1[i] * t.p2[j]/(1-t.p2[i]) * t.p3[k]/Math.max(1e-12,1-t.p3[i]-t.p3[j]); }
+  return {FEAT_NAMES:FEAT.map(f=>f[0]), rawFeatures, skills, softmax, marketProbs, winProbs, triPrep, triProb, classLv, jkKey};
+})();
+/* ENGINE:END */
+
 /* ============================================================
    近5走の分析（地方競馬情報サイトから読み込んだときだけ使う）
-   2026年6〜12月の高知ファイナル45レースで答え合わせして決めた値（_work/backtest）
+   学習と答え合わせは Work\01_アプリ\kochi-final\_work\backtest（train.mjs）
    ============================================================ */
 const zen2hanAll=s=>String(s||"").replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[－−‐]/g,"-");
 /* クラス名→強さの目安（大きいほど上）。A＞B＞C1＞C2＞C3、同じクラスは番号が小さいほど上 */
@@ -802,7 +926,8 @@ function toPast(a){
   return a.slice(0,5).filter(r=>r&&typeof r==="object").map(r=>({
     date:/^\d{4}-\d{2}-\d{2}$/.test(r.date)? r.date : "", cond:t(r.cond,4), field:n(r.field), venue:t(r.venue,8), dist:n(r.dist),
     rank:n(r.rank), rankNote:t(r.rankNote,6), cls:t(r.cls,40), clsLv:n(r.clsLv), pop:n(r.pop),
-    last3f:n(r.last3f), pass:/^[\d-]{1,15}$/.test(r.pass||"")? r.pass : "", diff:n(r.diff)
+    last3f:n(r.last3f), pass:/^[\d-]{1,15}$/.test(r.pass||"")? r.pass : "", diff:n(r.diff),
+    kin:n(r.kin), jockey:t(r.jockey,8), bw:n(r.bw)
   }));
 }
 
@@ -957,7 +1082,11 @@ function plProb(i,j,k,str,S){
    状態 & メイン計算
    ============================================================ */
 let RACE=null;
-let W=[25,40,35];            // 実力・市場・オカルト（スライダーの値）
+let W=[25,40,35];            // お遊びモード：実力・市場・オカルト（スライダーの値）
+let MODE="serious";          // serious＝本気（市場＋学習した実力）／play＝お遊び（3つの割合で混ぜる）
+let SKILL_MUL=0;             // 本気モード：実力の上乗せ（0＝オッズどおり、1＝調整期間でいちばん良かった量）
+let STAKE_MODE="flat";       // flat＝全部同じ金額／even＝払戻をそろえる
+let ODDS3=null;              // 3連単オッズ {"1-2-3":45.6}（読めたときだけ）
 let TRIF_POINTS=30, STAKE=100;
 const TRIF_PRESETS=[12,24,30,48,60,100];
 const $=id=>document.getElementById(id);
@@ -1002,13 +1131,21 @@ function recompute(){
   const arena=arenaIndex(horses, condArena);
   const T=tempFromArena(arena.score);
 
-  // 軸ごとに「1着確率」を出して、割合で混ぜる。市場100%ならオッズの見込みと一致する。
-  const pK=softmax(horses.map(h=>h.fund), RACE._hasPast? FORM_T : T);
+  // 学習したエンジン：実力の点 s と、市場と合わせた1着確率
+  const engOK=MODEL.beta.length>0 && RACE._hasPast;
+  const engRace={date:ctx.dateStr, distance:rr.distance, clsLv:rr.clsLv, name:rr.name};
+  const er= engOK? ENG.winProbs(horses, engRace, MODE==="serious"? SKILL_MUL : 1) : null;
+  const sk= engOK? ENG.softmax(er.s) : null;                       // 実力だけの1着確率
+  if(engOK) horses.forEach((h,i)=>{ h.skill=er.s[i]; h.fund=clamp(50+12*er.s[i]); });
+  const pK= sk || softmax(horses.map(h=>h.fund), RACE._hasPast? FORM_T : T);
   const pO=softmax(horses.map(h=>h.occ),T);
-  const pM=marketProbs(horses) || softmax(horses.map(h=>h.mkt),T);
+  const pMk=marketProbs(horses);
+  const pM=pMk || softmax(horses.map(h=>h.mkt),T);
+  RACE._engine= MODE==="serious";
   horses.forEach((h,i)=>{
     h.pK=pK[i]; h.pM=pM[i]; h.pO=pO[i];
-    h.str=w.k*pK[i]+w.m*pM[i]+w.o*pO[i];
+    if(MODE==="serious") h.str= er? er.p[i] : (pMk? pMk[i] : pK[i]);   // 本気：占いは混ぜない
+    else h.str=w.k*pK[i]+w.m*pM[i]+w.o*pO[i];
   });
   const S=horses.reduce((a,h)=>a+h.str,0);
   horses.forEach(h=> h.plWin=h.str/S);
@@ -1039,9 +1176,10 @@ function render(ctx){
 
   let anaIdx=-1, anaBest=0;
   horses.forEach((h,i)=>{ if(i>=3 && h.edge>anaBest && h.edge>=0.5){ anaBest=h.edge; anaIdx=i; } });
+  const forceIdx= MODE==="play"? anaIdx : -1;   // 本気モードでは穴を買い目に無理に入れない
 
   renderRank(horses, anaIdx, ctx);
-  renderTrifecta(horses, anaIdx);
+  renderTrifecta(horses, forceIdx);
   $("trifCard").hidden=false; $("rankCard").hidden=false; $("emptyCard").hidden=true;
   updateJump();
 }
@@ -1078,8 +1216,8 @@ function pastHtml(h){
   }).join("");
   return `<div class="fbox wide"><div class="t">近5走（新しい順）と実力の点の内訳</div>
     <div class="ptable"><table><thead><tr><th>日付</th><th>クラス</th><th>距離・馬場</th><th>着順</th><th>人気</th><th>勝ち馬と</th><th>上がり</th><th>通過</th><th>点</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div class="small">各走の点＝タイム差（1秒で−10）と着順＋クラスの上下 → 平均 <b>${f.base.toFixed(0)}</b>
-      ／ 上がり3F ${f.l3avg?f.l3avg.toFixed(1):"-"}（${sg(f.l3)}） ／ 脚質 ${e(f.style||"-")}（${sg(f.frontAdj)}）${f.restAdj?` ／ 休み明け ${f.rest}日（${f.restAdj}）`:""} → 実力 <b>${h.fund.toFixed(0)}</b></div></div>`;
+    <div class="small">各走の点＝タイム差と着順＋クラスの上下（見やすさのための目安）。上がり3F ${f.l3avg?f.l3avg.toFixed(1):"-"}、脚質 ${e(f.style||"-")}${f.rest!=null?`、前走から ${f.rest}日`:""}。
+      ${h.skill!=null?`1着確率は、これらと人気・騎手・展開などを過去のレースから学んだ重みで足した <b>実力 ${h.fund.toFixed(0)}</b> で出しています。`:""}</div></div>`;
 }
 
 function detailHtml(h, ctx, edgeTxt){
@@ -1144,7 +1282,7 @@ function trifectaList(c1,c2,c3){
   return out;
 }
 /* 軸フォーメーション：1着⊂2着⊂3着 を強さ順の上位から作り、指定点数以内で的中見込みがいちばん高い形を選ぶ */
-function bestFormation(n, str, S, target, anaIdx){
+function bestFormation(n, tp, target, anaIdx){
   let best=null;
   const idx=k=>[...Array(k).keys()];
   for(let a=1;a<=Math.min(3,n);a++)
@@ -1154,7 +1292,7 @@ function bestFormation(n, str, S, target, anaIdx){
         if(anaIdx>=0 && !c3.includes(anaIdx)) c3.push(anaIdx);
         const list=trifectaList(c1,c2,c3);
         if(!list.length || list.length>target) continue;
-        const p=list.reduce((s,[i,j,k])=>s+plProb(i,j,k,str,S),0);
+        const p=list.reduce((s,[i,j,k])=>s+ENG.triProb(i,j,k,tp),0);
         if(!best || p>best.p+1e-12) best={c1,c2,c3,count:list.length,p};
       }
   return best;
@@ -1164,19 +1302,42 @@ function yen(x){ return x.toLocaleString("ja-JP")+"円"; }
 function pctTxt(p){ return p>=0.1? (p*100).toFixed(1)+"%" : (p*100).toFixed(2)+"%"; }
 
 let PLAN_TEXT={};
-function figs(count,p){
+/* 配り方：flat＝全部 STAKE 円／even＝オッズの逆数に比例（100円単位、合計は点数×STAKE に近づける） */
+function stakesFor(list){
+  if(STAKE_MODE!=="even" || !list.length || list.some(c=>!c.od)) return list.map(()=>STAKE);
+  const budget=list.length*STAKE, w=list.map(c=>1/c.od.o), s=w.reduce((a,b)=>a+b,0);
+  return w.map(x=>Math.max(100, Math.round(budget*x/s/100)*100));
+}
+const sumOf=a=>a.reduce((x,y)=>x+y,0);
+function comboRow(c,x,st,ch,showEv){
+  const od=c.od;
+  const oTxt= od? `${od.est?"推定":""}${od.o>=100?Math.round(od.o).toLocaleString("ja-JP"):od.o.toFixed(1)}倍` : `分岐 ${Math.round(1/Math.max(c.p,1e-9)).toLocaleString("ja-JP")}倍`;
+  const stTxt= STAKE_MODE==="even"&&od? `<span class="pay num">${yen(st[x])}</span>` : "";
+  return `<li class="combo"><span class="rk num">${x+1}</span>
+      ${ch(c.i)}<span class="arw" aria-label="から">→</span>${ch(c.j)}<span class="arw" aria-label="から">→</span>${ch(c.k)}
+      <span class="vals"><span class="pp num">${pctTxt(c.p)}</span>
+      <span class="pay num">${oTxt}</span>${showEv&&od?`<span class="pay num">期待値 ${(c.p*od.o).toFixed(2)}</span>`:""}${stTxt}</span></li>`;
+}
+function figs(count,p,total){
   return `<div class="figs">
     <div class="fig"><span class="k">点数</span><span class="v num">${count}<small>点</small></span></div>
-    <div class="fig"><span class="k">合計</span><span class="v num">${(count*STAKE).toLocaleString("ja-JP")}<small>円</small></span></div>
+    <div class="fig"><span class="k">合計</span><span class="v num">${(total!=null?total:count*STAKE).toLocaleString("ja-JP")}<small>円</small></span></div>
     <div class="fig"><span class="k">当たる見込み</span><span class="v num">${pctTxt(p)}</span></div>
   </div>`;
 }
 
 function renderTrifecta(horses, anaIdx){
   const nums=horses.map(h=>h.num);
-  const str=horses.map(h=>h.str);
-  const S=str.reduce((a,b)=>a+b,0);
   const n=horses.length;
+  const tp=ENG.triPrep(horses.map(h=>h.plWin));            // 2着・3着を割り引いた PL
+  const pMk=marketProbs(horses);
+  const tm= pMk? ENG.triPrep(pMk) : null;                    // 市場だけの3連単の見込み（オッズの推定用）
+  const oddsOf=(i,j,k)=>{
+    const key=`${nums[i]}-${nums[j]}-${nums[k]}`;
+    if(ODDS3 && ODDS3[key]) return {o:ODDS3[key], est:false};
+    if(tm) return {o:Math.max(1, (MODEL.R3||0.77)/Math.max(ENG.triProb(i,j,k,tm),1e-9)), est:true};
+    return null;
+  };
   const target=TRIF_POINTS;
   const arena=RACE._arena;
   const ch=i=>umChip(horses[i]);
@@ -1186,28 +1347,27 @@ function renderTrifecta(horses, anaIdx){
   /* ---- AI本線：確率の高い順に target 点 ---- */
   const combos=[];
   for(let i=0;i<n;i++) for(let j=0;j<n;j++){ if(j===i) continue;
-    for(let k=0;k<n;k++){ if(k===i||k===j) continue; combos.push({i,j,k,p:plProb(i,j,k,str,S)}); } }
+    for(let k=0;k<n;k++){ if(k===i||k===j) continue; combos.push({i,j,k,p:ENG.triProb(i,j,k,tp)}); } }
   combos.sort((a,b)=> b.p-a.p);
   const picked=combos.slice(0, Math.min(target, combos.length));
+  picked.forEach(c=>{ c.od=oddsOf(c.i,c.j,c.k); });
   const coverP=picked.reduce((a,c)=>a+c.p,0);
-  const aiRows=picked.map((c,x)=>`<li class="combo"><span class="rk num">${x+1}</span>
-      ${ch(c.i)}<span class="arw" aria-label="から">→</span>${ch(c.j)}<span class="arw" aria-label="から">→</span>${ch(c.k)}
-      <span class="vals"><span class="pp num">${pctTxt(c.p)}</span>
-      <span class="pay num">分岐 ${Math.round(1/Math.max(c.p,1e-9)).toLocaleString("ja-JP")}倍</span></span></li>`);
-  PLAN_TEXT.ai=`${head}\nAI本線 ${picked.length}点 合計${yen(picked.length*STAKE)}\n`+
-    picked.map(c=>`${nums[c.i]}→${nums[c.j]}→${nums[c.k]}`).join("\n");
+  const aiSt=stakesFor(picked);
+  const aiRows=picked.map((c,x)=>comboRow(c,x,aiSt,ch));
+  PLAN_TEXT.ai=`${head.replace(/（各.*?）/,"")}\nAI本線 ${picked.length}点 合計${yen(sumOf(aiSt))}\n`+
+    picked.map((c,x)=>`${nums[c.i]}→${nums[c.j]}→${nums[c.k]} ${yen(aiSt[x])}`).join("\n");
   const aiGap = picked.length<target? `<p class="gap">⚠ ${n}頭では最大${combos.length}点なので、${picked.length}点にしました。</p>`:"";
   const aiCard=`<article class="plan main">
       <h3>AI本線<span class="chip accent">おすすめ</span></h3>
       <p class="what">当たる確率の高い順に、指定の点数だけ並べます。右の「分岐」は、損をしない最低オッズの目安です。</p>
-      ${figs(picked.length,coverP)}${aiGap}
+      ${figs(picked.length,coverP,sumOf(aiSt))}${aiGap}
       <ol class="combolist">${aiRows.slice(0,10).join("")}</ol>
       ${aiRows.length>10?`<details class="more"><summary>残り ${aiRows.length-10}点を見る</summary><ol class="combolist" start="11">${aiRows.slice(10).join("")}</ol></details>`:""}
       <button type="button" class="btn" data-copy="ai">この買い目をコピー</button>
     </article>`;
 
   /* ---- 軸フォーメーション ---- */
-  const f=bestFormation(n,str,S,target,anaIdx);
+  const f=bestFormation(n,tp,target,anaIdx);
   let formationCard="";
   if(f){
     const fn=a=>a.map(i=>nums[i]);
@@ -1232,7 +1392,7 @@ function renderTrifecta(horses, anaIdx){
   let pool=[...Array(boxN).keys()];
   if(anaIdx>=0 && !pool.includes(anaIdx)) pool[boxN-1]=anaIdx;
   const boxList=trifectaList(pool,pool,pool);
-  const boxP=boxList.reduce((s,[i,j,k])=>s+plProb(i,j,k,str,S),0);
+  const boxP=boxList.reduce((s,[i,j,k])=>s+ENG.triProb(i,j,k,tp),0);
   const poolS=[...pool].sort((a,b)=>nums[a]-nums[b]);
   PLAN_TEXT.box=`${head}\nボックス ${boxN}頭 ${boxList.length}点 合計${yen(boxList.length*STAKE)}\n${poolS.map(i=>nums[i]).join(",")}`;
   const boxGap = boxList.length!==target? `<p class="gap">⚠ ボックスは 6・24・60・120・210点…としか作れないので、${boxList.length>target?"最小の":"指定以内でいちばん近い"}${boxList.length}点にしました。</p>`:"";
@@ -1244,6 +1404,34 @@ function renderTrifecta(horses, anaIdx){
       <button type="button" class="btn" data-copy="box">この買い目をコピー</button>
     </article>`;
 
+  /* ---- 妙味買い：オッズに対してAIの確率が高い目（期待値の高い順） ---- */
+  let valueCard="";
+  if(tm){
+    const all=[];
+    for(let i=0;i<n;i++) for(let j=0;j<n;j++){ if(j===i) continue;
+      for(let k=0;k<n;k++){ if(k===i||k===j) continue;
+        const q=ENG.triProb(i,j,k,tp), qm=ENG.triProb(i,j,k,tm), od=oddsOf(i,j,k);
+        if(!od || q<0.002 || q/qm>2) continue;               // 確率が低すぎる目と、市場の2倍を超えて推す目は除く（モデルの誤差を買わないため）
+        all.push({i,j,k,p:q,od,ev:q*od.o}); } }
+    all.sort((a,b)=>b.ev-a.ev);
+    const vp=all.slice(0, Math.min(target, all.length));
+    if(vp.length){
+      const vSt=stakesFor(vp), vCover=vp.reduce((a,c)=>a+c.p,0);
+      const back=vp.reduce((a,c,x)=>a+c.p*c.od.o*vSt[x],0), spend=sumOf(vSt);
+      const anyEst=vp.some(c=>c.od.est);
+      const vRows=vp.map((c,x)=>comboRow(c,x,vSt,ch,true));
+      PLAN_TEXT.value=`${head.replace(/（各.*?）/,"")}\n妙味買い ${vp.length}点 合計${yen(spend)}\n`+vp.map((c,x)=>`${nums[c.i]}→${nums[c.j]}→${nums[c.k]} ${yen(vSt[x])}`).join("\n");
+      valueCard=`<article class="plan">
+        <h3>妙味買い<span class="chip">${anyEst?"オッズは推定":"3連単オッズで計算"}</span></h3>
+        <p class="what">「AIの確率×オッズ」の高い順。AIが市場より高く見ている目を拾います。期待回収率 <b class="num">${Math.round(back/spend*100)}%</b>（AIの確率が正しいとしたとき）。${anyEst?"3連単オッズが読めないので、単勝オッズから推定しています。推定だと、ほぼ払戻率どおりの数字になります。":""}</p>
+        ${figs(vp.length,vCover,spend)}
+        <ol class="combolist">${vRows.slice(0,10).join("")}</ol>
+        ${vRows.length>10?`<details class="more"><summary>残り ${vRows.length-10}点を見る</summary><ol class="combolist" start="11">${vRows.slice(10).join("")}</ol></details>`:""}
+        <button type="button" class="btn" data-copy="value">この買い目をコピー</button>
+      </article>`;
+    }
+  }
+
   $("arenaVal").textContent=arena.score;
   $("arenaTx").textContent=arena.label;
   $("arenaBarPin").style.left=((arena.score-30)/(99-30)*100).toFixed(0)+"%";
@@ -1251,15 +1439,50 @@ function renderTrifecta(horses, anaIdx){
   if(WEATHER) cc.push(`<span class="chip">天気 ${WEATHER}</span>`);
   cc.push(`<span class="chip">馬場 ${TRACK}</span>`);
   const w=weights();
-  cc.push(`<span class="chip">実力${Math.round(w.k*100)}・市場${Math.round(w.m*100)}・占い${Math.round(w.o*100)}</span>`);
-  if(w.zero) cc.push(`<span class="chip warn">割合が全部0なので均等にしています</span>`);
+  if(MODE==="serious"){
+    cc.push(`<span class="chip accent">本気モード（実力の上乗せ${Math.round(SKILL_MUL*100)}%）</span>`);
+    if(!(MODEL.beta.length && RACE._hasPast)) cc.push(`<span class="chip warn">近5走がないので市場だけで計算</span>`);
+    cc.push(`<span class="chip">${ODDS3?"3連単オッズ読込済み":"3連単オッズは推定"}</span>`);
+  }else{
+    cc.push(`<span class="chip">お遊び：実力${Math.round(w.k*100)}・市場${Math.round(w.m*100)}・占い${Math.round(w.o*100)}</span>`);
+    if(w.zero) cc.push(`<span class="chip warn">割合が全部0なので均等にしています</span>`);
+  }
   $("condChips").innerHTML=cc.join("");
-  $("plans").innerHTML=aiCard+formationCard+boxCard;
+  $("plans").innerHTML=aiCard+valueCard+formationCard+boxCard;
 }
 
 /* ============================================================
    UI ハンドラ（条件）
    ============================================================ */
+function setMode(m){
+  MODE= m==="play"? "play" : "serious";
+  $("seriousPanel").hidden= MODE!=="serious"; $("playPanel").hidden= MODE!=="play";
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mode===MODE)));
+  recompute(); save();
+}
+function onSkill(){
+  SKILL_MUL=Number($("sSkill").value)/100; $("pSkill").textContent=$("sSkill").value+"%"; recompute(); save();
+}
+function setStakeMode(m){
+  STAKE_MODE= m==="even"? "even" : "flat";
+  document.querySelectorAll("#stakeSeg button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.sm===STAKE_MODE)));
+  recompute(); save();
+}
+/* 成績カード（学習スクリプトが MODEL.bt に入れた数字） */
+function renderBacktest(){
+  const bt=MODEL.bt, el=$("btBody");
+  if(!bt||!bt.all){ el.innerHTML="<p>まだ答え合わせの数字がありません。</p>"; return; }
+  const row=(nm,o)=>o? `<tr><th>${nm}</th><td class="num">${o.n}</td><td class="num">${o.uni.toFixed(3)}</td><td class="num">${o.skill.toFixed(3)}</td><td class="num">${o.mkt.toFixed(3)}</td><td class="num"><b>${o.eng.toFixed(3)}</b></td><td class="num">${o.diff>0?"+":""}${o.diff.toFixed(3)}（${o.ci[0]}〜${o.ci[1]}）</td></tr>` : "";
+  const a=bt.all;
+  el.innerHTML=`<p style="margin:0 0 var(--s2)">学習に使っていない期間（${escapeHtml(bt.from)}〜${escapeHtml(bt.to||"")}）で測りました。数字は勝ち馬に付けた確率の対数損失で、<b>小さいほど良い</b>。差がマイナスなら市場より良く、区間が0をまたぐなら「差があるとは言えない」です。実力はそれだけでも均等よりずっと当たりますが、オッズにはすでに織り込まれていて、上乗せしても市場とほぼ同じでした。</p>
+    <div class="ptable"><table><thead><tr><th></th><th>レース</th><th>均等</th><th>実力だけ</th><th>市場だけ</th><th>実力100%上乗せ</th><th>市場との差（95%区間）</th></tr></thead>
+    <tbody>${row("全レース",a)}${row("ファイナル",bt.fin)}</tbody></table></div>
+    <p style="margin:var(--s2) 0">3連単の上位30点：当たる見込み ${a.c30[0]}% → 実際 ${a.c30[1]}%（2着・3着の割引あり）。${a.tri? `3連単の対数損失：割引なし ${a.tri[0].toFixed(3)} → 割引あり ${a.tri[1].toFixed(3)}（小さいほど良い）。`:""}</p>
+    <div class="ptable"><table><thead><tr><th>1着確率の区分</th><th>予想の平均</th><th>実際の勝率</th><th>頭数</th></tr></thead><tbody>
+    ${a.cal.map(c=>`<tr><td>${Math.round(c[0]*100)}〜${Math.round(c[1]*100)}%</td><td class="num">${c[2]}%</td><td class="num">${c[3]}%</td><td class="num">${c[4]}</td></tr>`).join("")}</tbody></table></div>
+    <p style="margin:var(--s2) 0 0">モデル ${escapeHtml(MODEL.v)}／学習 ${escapeHtml(MODEL.trained||"")}（${MODEL.nRaces||"?"}レース）。払戻率（約77%）があるので、長く続けて回収率100%を超えるのは難しい、という前提で使ってください。</p>`;
+}
+
 function onAxes(){
   W=[Number($("sKin").value),Number($("sMkt").value),Number($("sOcc").value)];
   updateAxPct(); recompute(); save();
@@ -1595,6 +1818,7 @@ function hideResults(){
 
 function loadData(opts){
   opts=opts||{};
+  if(!opts.keepOdds3) ODDS3=null;     // 貼り直したデータには前の3連単オッズを使わない
   clearMsgs();
   const raw=$("jsonInput").value.trim();
   RACE=null; hideResults();
@@ -1630,6 +1854,8 @@ function loadData(opts){
         recent:toRecent(getField(h,["recent","recentfinishes","recentresults","kinso","近走","近5走","last5","着順","results","着順履歴"])),
         birthYear: birthYearFromSexAge(sexAge, raceYear),
         past: toPast(h.past),
+        weight: (typeof h.weight==="number"&&h.weight>=40&&h.weight<=70)? h.weight : null,
+        jmark: /^[▲△☆◇★◆]$/.test(h.jmark||"")? h.jmark : "",
         birth: toStr(getField(h,["birth","birthday","birthdate","生年月日","誕生日"])).slice(0,12),
         scratched: isScratched(h)
       };
@@ -1702,6 +1928,11 @@ function parseRaceLink(u){
   throw new Error("このリンクからはレースが分かりませんでした。netkeiba・オッズパーク・地方競馬情報サイトで、高知のレース（出馬表かオッズ）のページのリンクを貼ってください。");
 }
 let FETCHING=false;
+function cleanOdds3(o){
+  const out={}; let n=0;
+  for(const [k,v] of Object.entries(o||{})){ if(/^\d{1,2}-\d{1,2}-\d{1,2}$/.test(k) && typeof v==="number" && v>=1 && v<1e7){ out[k]=v; n++; } }
+  return n? out : null;
+}
 async function fetchRace(){
   if(FETCHING) return;
   clearMsgs();
@@ -1724,7 +1955,16 @@ async function fetchRace(){
     if(!d.oddsAvailable) warns.push("オッズはまだ発売前でした。いまは市場の軸が全馬同じ扱いです。発売が始まったら（当日）もう一度読み込んでください。");
     const race={...d.race, name:[d.race.no?d.race.no+"R":"", d.race.name, d.race.post?d.race.post+"発走":""].filter(Boolean).join(" ")};
     $("jsonInput").value=JSON.stringify({race, horses:d.horses}, null, 1);
-    loadData({source:`公式サイト（${hm} 時点）`, extraWarns:warns, presale:!d.oddsAvailable});
+    ODDS3=null;
+    if(d.oddsAvailable && d.race.no){
+      try{
+        const r3=await fetch(`${RELAY}/odds3?date=${target.date}&no=${d.race.no}`, ctl?{signal:ctl.signal}:{});
+        const j3=await r3.json();
+        if(j3 && j3.ok && j3.odds3) ODDS3=cleanOdds3(j3.odds3);
+      }catch(e){}
+      if(!ODDS3) warns.push("3連単オッズは読めませんでした。妙味買いのオッズは単勝オッズからの推定です。");
+    }
+    loadData({source:`公式サイト（${hm} 時点）`, extraWarns:warns, presale:!d.oddsAvailable, keepOdds3:true});
   }catch(e){
     const msg = e.name==="AbortError"? "12秒たっても返事がありません。電波の良い所でもう一度押してください。"
       : (e instanceof TypeError)? "読み込めませんでした（ネットにつながっていないかもしれません）。電波を確かめて、もう一度押してください。"
@@ -1769,7 +2009,7 @@ function clearAll(){
   if(!prev.trim() && !prevUrl.trim() && !RACE) return;
   $("jsonInput").value=""; $("raceUrl").value="";
   RACE=null; clearMsgs(); hideResults(); save();
-  toast("読み込んだデータを消しました", {label:"元に戻す", fn:()=>{ $("jsonInput").value=prev; $("raceUrl").value=prevUrl; if(prev.trim()) loadData({quiet:true}); else save(); }});
+  toast("読み込んだデータを消しました", {label:"元に戻す", fn:()=>{ $("jsonInput").value=prev; $("raceUrl").value=prevUrl; if(prev.trim()) loadData({quiet:true, keepOdds3:true}); else save(); }});
 }
 
 function loadSample(){
@@ -1785,6 +2025,7 @@ function save(){
   try{
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       json:$("jsonInput").value, url:$("raceUrl").value, w:W, pts:TRIF_POINTS, stake:STAKE, date:$("raceDate").value,
+      mode:MODE, skill:SKILL_MUL, stakeMode:STAKE_MODE, odds3:ODDS3,
       weather:WEATHER, track:TRACK, luckHeads:$("luckHeads").value, luckCount:$("luckCount").value, at:Date.now()
     }));
   }catch(e){}
@@ -1795,6 +2036,11 @@ function restore(){
   if(!d) return;
   if(Array.isArray(d.w)&&d.w.length===3){ W=d.w.map(x=>Math.max(0,Math.min(100,Number(x)||0))); $("sKin").value=W[0]; $("sMkt").value=W[1]; $("sOcc").value=W[2]; }
   if(d.pts){ TRIF_POINTS=Math.max(3,Math.min(300,parseInt(d.pts,10)||30)); $("trifPts").value=TRIF_POINTS; }
+  if(d.mode==="play"||d.mode==="serious") MODE=d.mode;
+  if(typeof d.skill==="number" && d.skill>=0 && d.skill<=2){ SKILL_MUL=d.skill; $("sSkill").value=Math.round(d.skill*100); $("pSkill").textContent=Math.round(d.skill*100)+"%"; }
+  if(d.stakeMode==="even"||d.stakeMode==="flat") STAKE_MODE=d.stakeMode;
+  if(d.odds3 && typeof d.odds3==="object") ODDS3=cleanOdds3(d.odds3);
+  $("seriousPanel").hidden= MODE!=="serious"; $("playPanel").hidden= MODE!=="play";
   if(d.stake){ STAKE=Math.max(100,Math.min(100000,parseInt(d.stake,10)||100)); $("stake").value=STAKE; }
   if(WEATHER_OPTS.includes(d.weather)) WEATHER=d.weather;
   if(TRACK_OPTS.includes(d.track)) TRACK=d.track;
@@ -1805,7 +2051,7 @@ function restore(){
   if(d.json && d.json.trim()){
     $("jsonInput").value=d.json;
     const savedDate=d.date;
-    if(loadData({quiet:true})){
+    if(loadData({quiet:true, keepOdds3:true})){
       if(savedDate && savedDate!==$("raceDate").value){ $("raceDate").value=savedDate; recompute(); save(); }
       const when=d.at? new Date(d.at):null;
       const whenTxt=when? `${when.getMonth()+1}/${when.getDate()} ${String(when.getHours()).padStart(2,"0")}:${String(when.getMinutes()).padStart(2,"0")}` : "";
@@ -1901,6 +2147,9 @@ $("sampleBtn").onclick=loadSample;
 $("clearBtn").onclick=clearAll;
 ["sKin","sMkt","sOcc"].forEach(id=>$(id).addEventListener("input",onAxes));
 document.querySelectorAll("#presetSeg button").forEach(b=>b.onclick=()=>setAxes(...b.dataset.w.split(",").map(Number)));
+document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.querySelectorAll("#stakeSeg button").forEach(b=>b.onclick=()=>setStakeMode(b.dataset.sm));
+$("sSkill").addEventListener("input",onSkill);
 $("trifPts").addEventListener("change",onPtsChange);
 $("stake").addEventListener("change",onStakeChange);
 $("raceDate").addEventListener("change",()=>{ recompute(); save(); });
@@ -1922,6 +2171,9 @@ if("IntersectionObserver" in window){
 window.addEventListener("scroll",()=>updateJump(),{passive:true});
 
 restore();
+document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mode===MODE)));
+document.querySelectorAll("#stakeSeg button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.sm===STAKE_MODE)));
+renderBacktest();
 updateAxPct();
 renderPtSeg();
 renderWx();
