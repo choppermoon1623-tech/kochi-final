@@ -516,6 +516,7 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
       <button class="btn ghost" id="honkiCopyBtn" type="button" hidden>30点をコピー</button>
     </div>
     <p class="small why-disabled" id="honkiWhy" hidden></p>
+    <div class="small" id="honkiObs" hidden style="margin-top:var(--s2)"></div>
     <div id="honkiPicks"></div>
     <div id="honkiCheck" hidden>
       <h3 style="margin-top:var(--s5)">答え合わせ</h3>
@@ -1767,6 +1768,64 @@ const HONKI_VERDICT=[
   "本気のサイコロが、本当に当てた！"
 ];
 let HONKI_ROLLING=false;
+/* ---- Obsidian に記録（同じサイトの「Obsidian メモ」が Dropbox につないだ鍵を借りる） ----
+   書き先：保管庫/.kochi-honki/<開催日>_<レース>.json。ノートにするのは PC の import_keiba.mjs（毎日18時・22時） */
+const OBS_K={refresh:"obsmemo.refresh", app:"obsmemo.appKey", vault:"obsmemo.vault"};
+const OBS_MEMO_URL="https://choppermoon1623-tech.github.io/obsidian-memo/";
+let OBS_TK=null, OBS_EXP=0, OBS_BUSY=false;
+const lsGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+function obsReady(){ return !!(lsGet(OBS_K.refresh) && lsGet(OBS_K.app)); }
+async function obsToken(){
+  if(OBS_TK && Date.now()<OBS_EXP-60000) return OBS_TK;
+  const r=await fetch("https://api.dropboxapi.com/oauth2/token",{method:"POST",
+    body:new URLSearchParams({grant_type:"refresh_token", refresh_token:lsGet(OBS_K.refresh)||"", client_id:lsGet(OBS_K.app)||""})});
+  if(!r.ok) throw new Error(r.status===400? "Dropbox とのつながりが切れています。「Obsidian メモ」でつなぎ直してください" : "Dropbox の鍵を更新できませんでした（"+r.status+"）");
+  const j=await r.json(); OBS_TK=j.access_token; OBS_EXP=Date.now()+(j.expires_in||14400)*1000; return OBS_TK;
+}
+const obsArg=o=>JSON.stringify(o).replace(/[\u007f-\uffff]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"));
+function honkiPath(rec){
+  return (lsGet(OBS_K.vault)||"/Obsidian/Knowledge").replace(/\/+$/,"")+"/.kochi-honki/"+rec.key.replace(/[|\\/:*?"<>\s]+/g,"_")+".json";
+}
+const honkiVer=rec=> rec.result? rec.result.at : 0;
+const honkiSynced=rec=> !!(rec.obs && rec.obs.at && !rec.obs.err && rec.obs.ver===honkiVer(rec));
+async function honkiSync(key){
+  const rec=honkiAll()[key];
+  if(!rec || !obsReady() || OBS_BUSY) return;
+  OBS_BUSY=true; renderHonkiObs();
+  try{
+    const body={...rec}; delete body.obs;
+    const r=await fetch("https://content.dropboxapi.com/2/files/upload",{method:"POST",
+      headers:{Authorization:"Bearer "+await obsToken(), "Dropbox-API-Arg":obsArg({path:honkiPath(rec), mode:"overwrite", mute:true}), "Content-Type":"application/octet-stream"},
+      body:new Blob([JSON.stringify(body,null,1)],{type:"application/octet-stream"})});
+    if(!r.ok) throw new Error("Dropbox に書けませんでした（"+r.status+"）");
+    rec.obs={at:Date.now(), ver:honkiVer(rec), err:null};
+  }catch(e){
+    rec.obs={...(rec.obs||{}), err: e instanceof TypeError? "通信できませんでした" : e.message};
+  }finally{ OBS_BUSY=false; }
+  const all=honkiAll(); if(all[key]){ all[key].obs=rec.obs; try{ localStorage.setItem(HONKI_KEY, JSON.stringify(all)); }catch(e){} }
+  renderHonkiObs();
+}
+/* 開いたときに、まだ送れていない記録をまとめて送る */
+async function honkiSyncAll(){
+  if(!obsReady()) return;
+  for(const r of Object.values(honkiAll())) if(!honkiSynced(r) && !(r.obs&&r.obs.err)) await honkiSync(r.key);
+}
+function renderHonkiObs(){
+  const box=$("honkiObs"), rec=honkiCur();
+  box.hidden=!rec; if(!rec) return;
+  if(!obsReady()){
+    box.innerHTML=`Obsidian には送っていません。この端末で <a href="${OBS_MEMO_URL}" target="_blank" rel="noopener">Obsidian メモ</a> を Dropbox につなぐと、次から自動で記録されます（いまの記録も、そのあとこの画面を開けば送ります）。`;
+    return;
+  }
+  if(OBS_BUSY){ box.textContent="Obsidian に送っています…"; return; }
+  if(honkiSynced(rec)){
+    const t=new Date(rec.obs.at);
+    box.textContent=`✓ Obsidian に記録しました（${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}）。毎日18時・22時の取り込みで、ノート「高知競馬 本気の抽選」に載ります。`;
+    return;
+  }
+  box.innerHTML=`${rec.obs&&rec.obs.err? `<span class="msg" style="display:inline">${escapeHtml(rec.obs.err)}</span> `:"まだ Obsidian に送っていません。"}<button class="btn ghost" type="button" id="honkiObsBtn">Obsidian に送る</button>`;
+  $("honkiObsBtn").onclick=()=>honkiSync(rec.key);
+}
 function honkiAll(){ try{ const o=JSON.parse(localStorage.getItem(HONKI_KEY)||"{}"); return o&&typeof o==="object"? o : {}; }catch(e){ return {}; } }
 function honkiPut(rec){ const o=honkiAll(); o[rec.key]=rec; try{ localStorage.setItem(HONKI_KEY, JSON.stringify(o)); }catch(e){} }
 function honkiKey(){
@@ -1797,6 +1856,7 @@ function honkiDraw(){
   const rec={key:honkiKey(), date:$("raceDate").value||r.date||todayStr(), no:r.no||null, title:r.name||"", mode:LUCK_MODE,
     at:Date.now(), nums:pool, picks, result:null};
   honkiPut(rec);                       // 先に記録してから見せる（途中で閉じても引き直せない）
+  honkiSync(rec.key);
   const box=$("honkiPicks");
   const done=()=>{ HONKI_ROLLING=false; renderHonki(); };
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ done(); return; }
@@ -1811,7 +1871,8 @@ function honkiDraw(){
 function honkiJudge(order, pay, src){
   const rec=honkiCur(); if(!rec) return;
   rec.result={order, pay: pay>0? pay : null, src, at:Date.now()};
-  honkiPut(rec); renderHonki();
+  if(rec.obs) rec.obs.err=null;
+  honkiPut(rec); renderHonki(); honkiSync(rec.key);
 }
 async function honkiFetch(){
   const rec=honkiCur(); if(!rec) return;
@@ -1864,6 +1925,7 @@ function renderHonki(){
   }
   $("honkiCopyBtn").hidden=!rec;
   $("honkiCheck").hidden=!rec;
+  renderHonkiObs();
   if(!rec){ $("honkiPicks").innerHTML=""; $("honkiResult").innerHTML=""; renderHonkiHist(); return; }
   const ord=rec.result? rec.result.order : null;
   const lv=rec.picks.map(p=>ord? honkiGrade(p,ord) : null);
@@ -2409,6 +2471,7 @@ $("honkiBtn").onclick=honkiDraw;
 $("honkiCopyBtn").onclick=()=>{ const r=honkiCur(); if(r) copyText(honkiText(r), "30点をコピーしました"); };
 $("honkiFetchBtn").onclick=honkiFetch;
 $("honkiManualBtn").onclick=honkiManual;
+setTimeout(honkiSyncAll, 1500);
 ["luckHeads","luckCount"].forEach(id=>$(id).addEventListener("change",save));
 let saveTimer=null;
 $("jsonInput").addEventListener("input",()=>{ clearTimeout(saveTimer); saveTimer=setTimeout(save,400); });
