@@ -252,6 +252,26 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
 .luckrow.rolling{opacity:.5}
 @keyframes luckpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
 .luckrow.settled .umn{animation:luckpop .4s var(--ease) both}
+.why-disabled{color:var(--sub);margin:var(--s2) 0 0}
+.msg{color:var(--ng);font-weight:700;margin:var(--s2) 0 0}
+.msg::before{content:"⚠ "}
+.honki-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s2);margin-top:var(--s3)}
+.hk{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line2);border-radius:var(--r-sm);background:var(--soft)}
+.hk .umn{width:30px;height:30px;font-size:var(--fs-sm)}
+.hk .no{color:var(--sub);font-size:var(--fs-xs);min-width:1.6em;text-align:right}
+.hk .arw{color:var(--sub);font-size:var(--fs-xs)}
+.hk .lv{margin-left:auto;flex-shrink:0;padding-left:4px;font-size:var(--fs-xs);font-weight:700;white-space:nowrap}
+.hk.l4{border:2px solid var(--ok);background:var(--ok-bg)}
+.hk.l4 .lv,.hk.l3 .lv{color:var(--ok)}
+.hk.l3{border-color:var(--ok)}
+.hk.l2 .lv{color:var(--warn)}
+.hk.l1,.hk.l0{opacity:.6}
+.honki-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--s2);margin-top:var(--s3)}
+.honki-sum div{padding:var(--s2) var(--s3);border:1px solid var(--line2);border-radius:var(--r-sm);text-align:center}
+.honki-sum b{display:block;font-size:var(--fs-lg)}
+.honki-verdict{font-size:var(--fs-lg);font-weight:700;margin:var(--s3) 0 0}
+.honki-hist{margin-top:var(--s4)}
+.honki-hist li{margin:2px 0}
 .luckfortune{text-align:center;margin-top:var(--s3);color:var(--sub);font-size:var(--fs-sm)}
 
 /* ===== 下の知らせ・買い目へ ===== */
@@ -454,7 +474,7 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
     </div>
     <div class="note warn" id="trifWarn" hidden style="margin:0 0 var(--s4)"></div>
     <div class="plans" id="plans"></div>
-    <p class="small caution">「分岐」＝AIの確率が正しいとしたときに損をしない最低のオッズ（確率の逆数）。あくまで目安で、確率そのものが外れることもあります。高知の3連単はオッズの逆数の合計から見て払戻率およそ77%なので、ふつうはこれより低いオッズが付きます。「妙味買い」は、オッズに対してAIの確率が高い目を選びます。オッズは公式の3連単オッズ（読めなかったときは単勝オッズからの推定）です。</p>
+    <p class="small caution">「分岐」＝AIの確率が正しいとしたときに損をしない最低のオッズ（確率の逆数）。あくまで目安で、確率そのものが外れることもあります。高知の3連単はオッズの逆数の合計から見て払戻率およそ77%なので、ふつうはこれより低いオッズが付きます。2着・3着は、過去のデータで外枠（6〜8枠）が来やすかった分を少し足しています（2着×1.15・3着×1.05）。「妙味買い」は、オッズに対してAIの確率が高い目を選びます。オッズは公式の3連単オッズ（読めなかったときは単勝オッズからの推定）です。</p>
   </section>
 
   <!-- ④ ランキング -->
@@ -467,8 +487,13 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
 
   <!-- ⑤ 運試し -->
   <section class="card" id="luckCard" aria-labelledby="luckTitle">
-    <h2 id="luckTitle">運試し：完全ランダムの3連単</h2>
-    <p class="lead">分析は一切なし。サイコロと同じ完全ランダムです。「何も考えずに買った1点が払戻37万」を信じる人のためのおまけ。</p>
+    <h2 id="luckTitle">運試し：サイコロで3連単</h2>
+    <p class="lead">「何も考えずに買った1点が払戻37万」を信じる人のためのおまけ。オッズも実力も見ません。</p>
+    <div class="seg" id="luckSeg" role="group" aria-label="サイコロの振り方" style="margin-bottom:var(--s3)">
+      <button type="button" data-luck="random">完全ランダム</button>
+      <button type="button" data-luck="deme">出目を加味</button>
+    </div>
+    <p class="small" id="luckNote" style="margin:0 0 var(--s3)"></p>
     <div class="fields" style="max-width:420px">
       <div class="field"><label for="luckHeads">頭数（出馬表を読んだら、その馬番から引きます）</label><input type="number" id="luckHeads" min="3" max="18" value="12" inputmode="numeric"></div>
       <div class="field"><label for="luckCount">何点引くか</label><input type="number" id="luckCount" min="1" max="20" value="1" inputmode="numeric"></div>
@@ -479,6 +504,36 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:var(--r
     </div>
     <div class="luckbox" id="luckResult" aria-live="polite"></div>
     <div class="luckfortune" id="luckFortune"></div>
+  </section>
+
+  <!-- ⑥ 本気の抽選 -->
+  <section class="card" id="honkiCard" aria-labelledby="honkiTitle">
+    <h2 id="honkiTitle">本気の抽選：サイコロで30点、あとで答え合わせ</h2>
+    <p class="lead">出馬表を読み込んだレースで、<b>1回だけ</b>サイコロを振って3連単を30点引き、この端末に記録します。引き直しはできません。レースが終わったら答え合わせ：的中・3頭バラバラ（三連複なら当たり）・2頭・1頭で判定します。</p>
+    <p class="small" id="honkiMode" style="margin:0 0 var(--s3)"></p>
+    <div class="row">
+      <button class="btn primary" id="honkiBtn" type="button">本気の抽選（30点・1回だけ）</button>
+      <button class="btn ghost" id="honkiCopyBtn" type="button" hidden>30点をコピー</button>
+    </div>
+    <p class="small why-disabled" id="honkiWhy" hidden></p>
+    <div id="honkiPicks"></div>
+    <div id="honkiCheck" hidden>
+      <h3 style="margin-top:var(--s5)">答え合わせ</h3>
+      <div class="row">
+        <button class="btn" id="honkiFetchBtn" type="button">結果を読み込む</button>
+      </div>
+      <p class="small" style="margin:var(--s2) 0">結果は、中継サーバーが記録したファイナルの着順と3連単の配当から読みます（発走の15分ほどあと）。読めないときは、下に着順を入れてください。</p>
+      <div class="fields" style="max-width:560px">
+        <div class="field"><label for="hk1">1着の馬番</label><input type="number" id="hk1" min="1" max="18" inputmode="numeric"></div>
+        <div class="field"><label for="hk2">2着の馬番</label><input type="number" id="hk2" min="1" max="18" inputmode="numeric"></div>
+        <div class="field"><label for="hk3">3着の馬番</label><input type="number" id="hk3" min="1" max="18" inputmode="numeric"></div>
+        <div class="field"><label for="hkPay">3連単の配当（100円あたり・分かれば）</label><input type="number" id="hkPay" min="100" inputmode="numeric"></div>
+      </div>
+      <div class="row"><button class="btn" id="honkiManualBtn" type="button">この着順で答え合わせ</button></div>
+      <p class="msg" id="honkiMsg" role="alert" hidden></p>
+      <div id="honkiResult" aria-live="polite"></div>
+    </div>
+    <details class="honki-hist" id="honkiHist" hidden><summary></summary><ul></ul></details>
   </section>
 
   <footer class="foot">
@@ -756,7 +811,7 @@ let TRACK="良";
    馬ごとの特徴量 → 実力の点 s（条件付きロジットの係数 beta）→ 市場と合わせて 1着確率
    log p ∝ a·log(市場確率) + b·s  → 2着・3着を割り引いた Plackett-Luce で3連単の確率 */
 /* MODEL:BEGIN */
-const MODEL={"v":"2026-12-05","trained":"2025-01-01〜2026-12-05","nRaces":2201,"feat":["diffW","rankW","popW","lastDiff","bestDiff","top3","clsW","l3rel","front","frontRk","loneFront","crowdFront","restLong","restLog","nRuns","age","female","kin","kinDiff","jkChange","jmark","jkRate","waku1","waku8","distChg","notKochi"],"mean":[1.6104,0.502,0.5096,1.6107,0.664,1.4025,-0.1677,0.0081,0.5461,0.4998,0.0314,0.2437,0.0348,2.8617,4.7915,5.3591,0.2848,0.9046,0.042,0.4702,0.1595,-2.4627,0.0986,0.176,1.3713,0.1015],"sd":[0.7801,0.2117,0.248,1.1363,0.7027,1.3227,1.2074,1.014,0.2213,0.3195,0.1744,0.7331,0.1832,0.5303,0.6541,2.0635,0.4513,1.3019,0.8807,0.4991,0.3662,0.618,0.2981,0.3808,1.3159,0.2458],"beta":[0.0204,-0.2376,-0.1592,-0.1511,-0.0604,0.0842,-0.1084,-0.3691,-0.2543,-0.1463,0.0003,-0.0465,-0.0116,0.03,-0.0846,0.0029,-0.0624,0.0746,-0.0305,-0.0203,0.0522,0.4082,-0.0357,0.0942,-0.0265,0.2825],"a":1.035,"b":0,"bRef":0.1013,"tri":{"lam2":0.8,"lam3":0.6},"jk":{"_default":0.1011,"阿部基":0.044,"妹尾浩":0.0826,"永森大":0.2249,"石本純":0.0214,"大澤誠":0.0278,"西森将":0.0299,"井上瑛":0.1519,"吉原寛":0.2092,"赤岡修":0.2656,"岡遼太":0.1065,"林謙佑":0.0566,"岡村卓":0.1019,"松井伸":0.0718,"佐原秀":0.106,"宮川実":0.2529,"畑中信":0.0623,"郷間勇":0.0863,"濱尚美":0.0645,"城野慈":0.0706,"多田誠":0.1376,"山崎雅":0.0836,"岩本怜":0.0655,"加藤翔":0.0831,"中島龍":0.0588,"木村直":0.0353,"塚本征":0.1305,"近藤翔":0.0862,"吉村智":0.1293,"仲原大":0.0689,"上田将":0.0593,"中島良":0.0555,"葛山晃":0.0516,"岩橋勇":0.0794,"渡邊竜":0.1134,"山田貴":0.0892,"塚本直":0.0386,"新庄海":0.068},"R3":0.77,"bt":{"from":"2026-08-01","to":"2026-12-05","all":{"n":334,"uni":2.289,"skill":1.758,"mkt":1.512,"eng":1.514,"diff":0.0024,"ci":[-0.003,0.008],"tri":[4.981,4.914],"c30":[51.9,53.6],"cal":[[0,0.05,1.7,1.7,1869],[0.05,0.1,7.2,7,484],[0.1,0.2,14.1,14.2,478],[0.2,0.35,26.7,24.7,259],[0.35,1,52,54,252]]},"fin":{"n":29,"uni":2.446,"skill":2.368,"mkt":2.11,"eng":2.119,"diff":0.0096,"ci":[-0.013,0.032],"tri":[6.253,6.241],"c30":[17.7,20.7],"cal":[[0,0.05,2.7,3.1,131],[0.05,0.1,7.3,9.3,86],[0.1,0.2,13.6,11.3,97],[0.2,0.35,25.7,16.7,18],[0.35,1,44.9,100,3]]}}};
+const MODEL={"v":"2026-12-05","trained":"2025-01-01〜2026-12-05","nRaces":2201,"feat":["diffW","rankW","popW","lastDiff","bestDiff","top3","clsW","l3rel","front","frontRk","loneFront","crowdFront","restLong","restLog","nRuns","age","female","kin","kinDiff","jkChange","jmark","jkRate","waku1","waku8","distChg","notKochi"],"mean":[1.6104,0.502,0.5096,1.6107,0.664,1.4025,-0.1677,0.0081,0.5461,0.4998,0.0314,0.2437,0.0348,2.8617,4.7915,5.3591,0.2848,0.9046,0.042,0.4702,0.1595,-2.4627,0.0986,0.176,1.3713,0.1015],"sd":[0.7801,0.2117,0.248,1.1363,0.7027,1.3227,1.2074,1.014,0.2213,0.3195,0.1744,0.7331,0.1832,0.5303,0.6541,2.0635,0.4513,1.3019,0.8807,0.4991,0.3662,0.618,0.2981,0.3808,1.3159,0.2458],"beta":[0.0204,-0.2376,-0.1592,-0.1511,-0.0604,0.0842,-0.1084,-0.3691,-0.2543,-0.1463,0.0003,-0.0465,-0.0116,0.03,-0.0846,0.0029,-0.0624,0.0746,-0.0305,-0.0203,0.0522,0.4082,-0.0357,0.0942,-0.0265,0.2825],"a":1.035,"b":0,"bRef":0.1013,"tri":{"lam2":0.8,"lam3":0.6,"out":{"k2":1.15,"k3":1.05}},"jk":{"_default":0.1011,"阿部基":0.044,"妹尾浩":0.0826,"永森大":0.2249,"石本純":0.0214,"大澤誠":0.0278,"西森将":0.0299,"井上瑛":0.1519,"吉原寛":0.2092,"赤岡修":0.2656,"岡遼太":0.1065,"林謙佑":0.0566,"岡村卓":0.1019,"松井伸":0.0718,"佐原秀":0.106,"宮川実":0.2529,"畑中信":0.0623,"郷間勇":0.0863,"濱尚美":0.0645,"城野慈":0.0706,"多田誠":0.1376,"山崎雅":0.0836,"岩本怜":0.0655,"加藤翔":0.0831,"中島龍":0.0588,"木村直":0.0353,"塚本征":0.1305,"近藤翔":0.0862,"吉村智":0.1293,"仲原大":0.0689,"上田将":0.0593,"中島良":0.0555,"葛山晃":0.0516,"岩橋勇":0.0794,"渡邊竜":0.1134,"山田貴":0.0892,"塚本直":0.0386,"新庄海":0.068},"R3":0.77,"bt":{"from":"2026-08-01","to":"2026-12-05","all":{"n":334,"uni":2.289,"skill":1.758,"mkt":1.512,"eng":1.514,"diff":0.0024,"ci":[-0.003,0.008],"tri":[4.981,4.914],"c30":[51.9,53.6],"cal":[[0,0.05,1.7,1.7,1869],[0.05,0.1,7.2,7,484],[0.1,0.2,14.1,14.2,478],[0.2,0.35,26.7,24.7,259],[0.35,1,52,54,252]]},"fin":{"n":29,"uni":2.446,"skill":2.368,"mkt":2.11,"eng":2.119,"diff":0.0096,"ci":[-0.013,0.032],"tri":[6.253,6.241],"c30":[17.7,20.7],"cal":[[0,0.05,2.7,3.1,131],[0.05,0.1,7.3,9.3,86],[0.1,0.2,13.6,11.3,97],[0.2,0.35,25.7,16.7,18],[0.35,1,44.9,100,3]]}}};
 /* MODEL:END */
 const ENG=(()=>{
   const z2h=s=>String(s||"").replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[－−‐]/g,"-");
@@ -853,11 +908,14 @@ const ENG=(()=>{
     const b=MODEL.b+(MODEL.bRef||0)*k;
     return {p:softmax(m.map((q,i)=>MODEL.a*Math.log(q)+b*s[i])), s, m};
   }
-  /* 2着・3着を割り引いた PL。t=triPrep(p) を作ってから triProb(i,j,k,t) */
-  function triPrep(p, tri){
-    const T=tri||MODEL.tri;
-    const pw=l=>{ const q=p.map(x=>Math.pow(Math.max(x,1e-9),l)); const s=q.reduce((a,b)=>a+b,0); return q.map(x=>x/s); };
-    return {p1:p, p2:pw(T.lam2), p3:pw(T.lam3)};
+  /* 2着・3着を割り引いた PL。t=triPrep(p, tri, horses) を作ってから triProb(i,j,k,t)。
+     horses を渡すと、外枠（6〜8枠）の2着・3着の来やすさに T.out の倍率を掛ける
+     （過去のデータで外枠は2着が多かった。選んだのは check_outer_tri.mjs） */
+  function triPrep(p, tri, horses){
+    const T=tri||MODEL.tri, o=(horses&&T.out)||null;
+    const w=(i,k)=> o&&horses[i]&&horses[i].waku>=6? o[k] : 1;
+    const pw=(l,k)=>{ const q=p.map((x,i)=>Math.pow(Math.max(x,1e-9),l)*w(i,k)); const s=q.reduce((a,b)=>a+b,0); return q.map(x=>x/s); };
+    return {p1:p, p2:pw(T.lam2,"k2"), p3:pw(T.lam3,"k3")};
   }
   function triProb(i,j,k,t){ return t.p1[i] * t.p2[j]/(1-t.p2[i]) * t.p3[k]/Math.max(1e-12,1-t.p3[i]-t.p3[j]); }
   return {FEAT_NAMES:FEAT.map(f=>f[0]), rawFeatures, skills, softmax, marketProbs, winProbs, triPrep, triProb, classLv, jkKey};
@@ -1329,7 +1387,7 @@ function figs(count,p,total){
 function renderTrifecta(horses, anaIdx){
   const nums=horses.map(h=>h.num);
   const n=horses.length;
-  const tp=ENG.triPrep(horses.map(h=>h.plWin));            // 2着・3着を割り引いた PL
+  const tp=ENG.triPrep(horses.map(h=>h.plWin), null, horses);  // 2着・3着を割り引いた PL（外枠の補正つき）
   const pMk=marketProbs(horses);
   const tm= pMk? ENG.triPrep(pMk) : null;                    // 市場だけの3連単の見込み（オッズの推定用）
   const oddsOf=(i,j,k)=>{
@@ -1596,7 +1654,14 @@ function undoWeather(){
 /* ============================================================
    運試し（完全ランダム3連単）
    ============================================================ */
-let LUCK_PICKS=[];
+let LUCK_PICKS=[], LUCK_MODE="random";
+/* 出目の重み：馬番ごとに [1着, 2着, 3着] に来た回数 ÷ 偶然の期待（1/頭数）。
+   2025-01〜2026-12-05 の2201レース、ファイナル重視（全レースの値に30レース分寄せる）。作り方は _work\backtest\build_deme.mjs */
+const DEME={"1":[0.795,0.896,0.777],"2":[1.005,0.989,1.04],"3":[0.987,0.823,0.986],"4":[0.962,0.99,1.065],"5":[0.947,0.87,1.131],"6":[0.888,0.93,0.898],"7":[0.943,1.107,1.21],"8":[1.333,0.892,0.829],"9":[1.107,1.118,1.084],"10":[0.939,1.143,1.001],"11":[1.021,1.138,0.965],"12":[1.272,1.28,1.032]};
+const LUCK_NOTES={
+  random:"どの馬番も同じ確率で出ます。",
+  deme:"過去の2201レース（ファイナル重視）で、馬番ごとに1着・2着・3着に来た回数から重みを付けます。たとえば8番は1着が多め、1番は少なめ。ただし別の年で確かめると、当たりやすさは完全ランダムとほぼ同じ（1点あたり 0.19%と0.18%）でした。儲かる重みではなく、出目の“気分”を乗せるだけです。"
+};
 const LUCK_LINES=[
   "無心が呼ぶ、その一点。",
   "理屈を超えた“引き”が来ている。",
@@ -1616,25 +1681,45 @@ function luckPool(heads){
   if(RACE) return RACE.horses.map(h=>h.num);        // 出走馬（取消を除く）の馬番から引く
   const a=[]; for(let i=1;i<=heads;i++) a.push(i); return a;
 }
+const demeW=(num,k)=> LUCK_MODE==="deme" && DEME[num]? DEME[num][k] : 1;
+/* 1着→2着→3着の順に、残りの馬番から重みに比例して引く（完全ランダムでは重みはすべて1） */
 function genRandomTrifectas(heads,count){
   const res=[], base=luckPool(heads);
   for(let c=0;c<count;c++){
-    const pool=[...base];
-    for(let i=0;i<3;i++){ const j=i+Math.floor(Math.random()*(pool.length-i));
-      const t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
-    res.push([pool[0],pool[1],pool[2]]);
+    const pool=[...base], pick=[];
+    for(let k=0;k<3;k++){
+      const tot=pool.reduce((s,x)=>s+demeW(x,k),0);
+      let r=Math.random()*tot, j=0;
+      for(;j<pool.length-1;j++){ r-=demeW(pool[j],k); if(r<=0) break; }
+      pick.push(pool.splice(j,1)[0]);
+    }
+    res.push(pick);
   }
   return res;
+}
+/* その並びが、完全ランダムに比べて何倍出やすいか */
+function demeLift(p, heads){
+  const base=luckPool(heads), n=base.length;
+  let pr=1, rest=[...base];
+  for(let k=0;k<3;k++){ pr*=demeW(p[k],k)/rest.reduce((s,x)=>s+demeW(x,k),0); rest=rest.filter(x=>x!==p[k]); }
+  return pr*n*(n-1)*(n-2);
+}
+function setLuckMode(m){
+  LUCK_MODE= m==="deme"? "deme" : "random";
+  document.querySelectorAll("#luckSeg button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.luck===LUCK_MODE)));
+  $("luckNote").textContent=LUCK_NOTES[LUCK_MODE];
+  if($("honkiMode")) renderHonki();
 }
 function luckChip(num){
   const h=RACE? RACE.horses.find(x=>x.num===num):null;
   if(h) return umChip(h);
   return `<span class="umn num" style="background:var(--soft);color:var(--ink)">${num}</span>`;
 }
-function luckRowsHtml(picks, rolling){
+function luckRowsHtml(picks, rolling, heads){
   return picks.map((p,i)=>`<div class="luckrow ${rolling?"rolling":"settled"}">
      ${picks.length>1?`<span class="rk num">${i+1}</span>`:""}
      ${luckChip(p[0])}<span class="arw">→</span>${luckChip(p[1])}<span class="arw">→</span>${luckChip(p[2])}
+     ${!rolling && LUCK_MODE==="deme"? `<span class="rk num" style="min-width:5.5em;text-align:left">出やすさ×${demeLift(p,heads).toFixed(2)}</span>`:""}
    </div>`).join("");
 }
 function rollLuck(){
@@ -1648,7 +1733,7 @@ function rollLuck(){
   const finish=()=>{
     const picks=genRandomTrifectas(heads,count);
     LUCK_PICKS=picks;
-    box.innerHTML=luckRowsHtml(picks, false);
+    box.innerHTML=luckRowsHtml(picks, false, heads);
     btn.disabled=false;
     $("luckCopyBtn").hidden=false;
     const line=LUCK_LINES[Math.floor(Math.random()*LUCK_LINES.length)];
@@ -1662,9 +1747,165 @@ function rollLuck(){
     if(++ticks>=12){ clearInterval(anim); finish(); }
   },55);
 }
+/* ============================================================
+   本気の抽選（サイコロで30点を1回だけ引いて記録し、あとで答え合わせ）
+   記録は この端末の localStorage（HONKI_KEY）に、レースごと（開催日＋レース番号）に1件。
+   ============================================================ */
+const HONKI_KEY="kochiFinal.honki.v1", HONKI_N=30;
+const HONKI_LV=[
+  {short:"ー",   long:"かすりもせず"},
+  {short:"1頭",  long:"1頭だけ"},
+  {short:"2頭",  long:"2頭的中"},
+  {short:"三連複",long:"3頭バラバラ（三連複なら当たり）"},
+  {short:"的中！",long:"3連単 的中"}
+];
+const HONKI_VERDICT=[
+  "全滅。今日のサイコロは眠っていた。",
+  "1頭だけかすった。サイコロも人間も、そんな日はある。",
+  "2頭まで来た！ あと1頭…！",
+  "3頭そろった！ 順番さえ合っていれば…（三連複なら当たり）",
+  "本気のサイコロが、本当に当てた！"
+];
+let HONKI_ROLLING=false;
+function honkiAll(){ try{ const o=JSON.parse(localStorage.getItem(HONKI_KEY)||"{}"); return o&&typeof o==="object"? o : {}; }catch(e){ return {}; } }
+function honkiPut(rec){ const o=honkiAll(); o[rec.key]=rec; try{ localStorage.setItem(HONKI_KEY, JSON.stringify(o)); }catch(e){} }
+function honkiKey(){
+  if(!RACE) return null;
+  const r=RACE.race||{}, d=$("raceDate").value||r.date||todayStr();
+  return `${d}|${r.no||r.name||"レース"}`;
+}
+function honkiCur(){ const k=honkiKey(); return k? honkiAll()[k]||null : null; }
+/* 1つの買い目を判定。ord=[1着,2着,3着] */
+function honkiGrade(p, ord){
+  const n=p.filter(x=>ord.includes(x)).length;
+  if(n===3) return (p[0]===ord[0]&&p[1]===ord[1]&&p[2]===ord[2])? 4 : 3;
+  return n;
+}
+function honkiChip(rec, num){
+  const h=RACE? RACE.horses.find(x=>x.num===num) : null;
+  return h? umChip(h) : `<span class="umn num" style="background:var(--soft);color:var(--ink)">${num}</span>`;
+}
+function honkiDraw(){
+  if(!RACE || honkiCur() || HONKI_ROLLING) return;
+  const pool=luckPool(0), n=pool.length, want=Math.min(HONKI_N, n*(n-1)*(n-2));
+  const seen=new Set(), picks=[]; let guard=0;
+  while(picks.length<want && guard++<50000){
+    const p=genRandomTrifectas(n,1)[0], k=p.join("-");
+    if(!seen.has(k)){ seen.add(k); picks.push(p); }
+  }
+  const r=RACE.race||{};
+  const rec={key:honkiKey(), date:$("raceDate").value||r.date||todayStr(), no:r.no||null, title:r.name||"", mode:LUCK_MODE,
+    at:Date.now(), nums:pool, picks, result:null};
+  honkiPut(rec);                       // 先に記録してから見せる（途中で閉じても引き直せない）
+  const box=$("honkiPicks");
+  const done=()=>{ HONKI_ROLLING=false; renderHonki(); };
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ done(); return; }
+  HONKI_ROLLING=true; $("honkiBtn").disabled=true;
+  let t=0;
+  const anim=setInterval(()=>{
+    const fake=genRandomTrifectas(n,want);
+    box.innerHTML=`<div class="honki-grid">${fake.map((p,i)=>`<div class="hk" style="opacity:.5"><span class="no num">${i+1}</span>${honkiChip(rec,p[0])}<span class="arw">→</span>${honkiChip(rec,p[1])}<span class="arw">→</span>${honkiChip(rec,p[2])}</div>`).join("")}</div>`;
+    if(++t>=14){ clearInterval(anim); done(); }
+  },60);
+}
+function honkiJudge(order, pay, src){
+  const rec=honkiCur(); if(!rec) return;
+  rec.result={order, pay: pay>0? pay : null, src, at:Date.now()};
+  honkiPut(rec); renderHonki();
+}
+async function honkiFetch(){
+  const rec=honkiCur(); if(!rec) return;
+  const btn=$("honkiFetchBtn"), msg=$("honkiMsg");
+  btn.disabled=true; btn.textContent="読み込み中…"; msg.hidden=true;
+  try{
+    const r=await fetch(`${RELAY}/history?from=${rec.date}&limit=1`);
+    const j=await r.json();
+    const day=(j.days||[]).find(d=>d.date===rec.date);
+    if(!day || (rec.no && day.no!==rec.no)) throw new Error("中継サーバーが記録しているのは、その日のファイナルだけです。このレースの結果はありません。着順を下に入れてください。");
+    if(!day.result || !day.result.tri) throw new Error("まだ結果が記録されていません。発走の15分ほどあとにもう一度押すか、着順を下に入れてください。");
+    honkiJudge(day.result.tri.combo.map(Number), Number(day.result.tri.pay)||null, "中継サーバー");
+    toast("結果を読み込みました");
+  }catch(e){
+    msg.textContent= e instanceof TypeError? "通信できませんでした。ネットにつながっているか確かめるか、着順を下に入れてください。" : e.message;
+    msg.hidden=false;
+  }finally{ btn.disabled=false; btn.textContent="結果を読み込む"; }
+}
+function honkiManual(){
+  const rec=honkiCur(); if(!rec) return;
+  const msg=$("honkiMsg"); msg.hidden=true;
+  const ord=["hk1","hk2","hk3"].map(id=>parseInt($(id).value,10));
+  const bad= ord.some(x=>!x) ? "1着・2着・3着の馬番を3つとも入れてください。"
+    : new Set(ord).size<3 ? "同じ馬番が2回入っています。3頭とも別の馬番にしてください。"
+    : ord.some(x=>!rec.nums.includes(x)) ? `このレースにいない馬番があります（出走は ${rec.nums.join("・")}番）。`
+    : "";
+  if(bad){ msg.textContent=bad; msg.hidden=false; return; }
+  honkiJudge(ord, parseInt($("hkPay").value,10)||null, "手入力");
+}
+function honkiText(rec){
+  const head=`本気の抽選 3連単30点（${rec.mode==="deme"?"出目を加味":"完全ランダム"}）${rec.date} ${rec.title}`.trim();
+  return head+"\n"+rec.picks.map((p,i)=>`${i+1}. ${p.join("→")}`).join("\n");
+}
+let HONKI_SHOWN=null;
+function renderHonki(){
+  const rec=honkiCur(), btn=$("honkiBtn"), why=$("honkiWhy");
+  if(honkiKey()!==HONKI_SHOWN){            // 別のレースに切りかわったら、前のレースの入力と知らせを消す
+    HONKI_SHOWN=honkiKey(); $("honkiMsg").hidden=true;
+    ["hk1","hk2","hk3","hkPay"].forEach(id=>$(id).value="");
+  }
+  $("honkiMode").textContent=`いまの振り方：${LUCK_MODE==="deme"?"出目を加味":"完全ランダム"}（上の「運試し」の切りかえと同じ。引いたあとは変わりません）`;
+  if(HONKI_ROLLING) return;
+  btn.disabled=!RACE || !!rec;
+  btn.textContent= rec? "抽選済み" : "本気の抽選（30点・1回だけ）";
+  why.hidden=!!RACE && !rec;
+  if(!RACE) why.textContent="出馬表を読み込むと、そのレースで1回だけ引けます。";
+  else if(rec){
+    const t=new Date(rec.at), hm=`${t.getMonth()+1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}`;
+    why.textContent=`このレースは ${hm} に引きました（${rec.mode==="deme"?"出目を加味":"完全ランダム"}）。1レース1回なので、引き直しはできません。`;
+  }
+  $("honkiCopyBtn").hidden=!rec;
+  $("honkiCheck").hidden=!rec;
+  if(!rec){ $("honkiPicks").innerHTML=""; $("honkiResult").innerHTML=""; renderHonkiHist(); return; }
+  const ord=rec.result? rec.result.order : null;
+  const lv=rec.picks.map(p=>ord? honkiGrade(p,ord) : null);
+  $("honkiPicks").innerHTML=`<div class="honki-grid">${rec.picks.map((p,i)=>{
+    const L=lv[i], uma=(L===2&&p[0]===ord[0]&&p[1]===ord[1]);
+    return `<div class="hk ${L==null?"":"l"+L}"><span class="no num">${i+1}</span>${honkiChip(rec,p[0])}<span class="arw">→</span>${honkiChip(rec,p[1])}<span class="arw">→</span>${honkiChip(rec,p[2])}${L==null?"":`<span class="lv">${L===4?"✓ ":""}${HONKI_LV[L].short}${uma?"・馬単":""}</span>`}</div>`;
+  }).join("")}</div>`;
+  if(!ord){ $("honkiResult").innerHTML=""; renderHonkiHist(); return; }
+  const cnt=[0,1,2,3,4].map(k=>lv.filter(x=>x===k).length), best=Math.max(...lv), n=rec.nums.length;
+  const all=n*(n-1)*(n-2), bet=rec.picks.length*100, back= cnt[4]&&rec.result.pay? rec.result.pay : 0;
+  const money= rec.result.pay? `<p class="small">30点を100円ずつ買っていたら：投資 ${yenTxt(bet)} → 払戻 ${yenTxt(back)}（収支 ${back-bet>=0?"+":""}${yenTxt(back-bet)}）。3連単の配当は ${yenTxt(rec.result.pay)}。</p>`
+    : `<p class="small">3連単の配当を入れると、30点を買っていたときの収支も出ます。</p>`;
+  $("honkiResult").innerHTML=`
+    <p class="honki-verdict">${HONKI_VERDICT[best]}</p>
+    <p class="small">結果 ${ord.join("→")}（${escapeHtml(rec.result.src)}）。${n}頭立ての3連単は ${all.toLocaleString()}通りなので、30点で3連単が当たる確率は ${(rec.picks.length/all*100).toFixed(1)}% でした。</p>
+    <div class="honki-sum">
+      <div><b class="num">${cnt[4]}</b>3連単 的中</div>
+      <div><b class="num">${cnt[3]}</b>3頭バラバラ</div>
+      <div><b class="num">${cnt[2]}</b>2頭的中</div>
+      <div><b class="num">${cnt[1]}</b>1頭だけ</div>
+      <div><b class="num">${cnt[0]}</b>かすりもせず</div>
+    </div>${money}`;
+  renderHonkiHist();
+}
+function yenTxt(v){ return (v<0?"-":"")+Math.abs(Math.round(v)).toLocaleString()+"円"; }
+function renderHonkiHist(){
+  const list=Object.values(honkiAll()).sort((a,b)=>b.at-a.at), box=$("honkiHist");
+  box.hidden=!list.length;
+  if(!list.length) return;
+  const judged=list.filter(r=>r.result);
+  const best=judged.map(r=>Math.max(...r.picks.map(p=>honkiGrade(p,r.result.order))));
+  const hits=best.filter(x=>x===4).length, trio=best.filter(x=>x===3).length;
+  box.querySelector("summary").textContent=`これまでの本気の抽選（${list.length}回・答え合わせ ${judged.length}回・3連単的中 ${hits}回・3頭バラバラ ${trio}回）`;
+  box.querySelector("ul").innerHTML=list.slice(0,20).map(r=>{
+    const b= r.result? Math.max(...r.picks.map(p=>honkiGrade(p,r.result.order))) : null;
+    return `<li>${escapeHtml(r.date)} ${escapeHtml(r.title||"")}：${b==null?"答え合わせ待ち":"いちばん良かった目 "+HONKI_LV[b].long}${r.mode==="deme"?"（出目を加味）":""}</li>`;
+  }).join("");
+}
+
 function copyLuck(){
   if(!LUCK_PICKS.length) return;
-  copyText("運試し 3連単\n"+LUCK_PICKS.map(p=>`${p[0]}→${p[1]}→${p[2]}`).join("\n"), "引いた買い目をコピーしました");
+  copyText((LUCK_MODE==="deme"?"運試し 3連単（出目を加味）\n":"運試し 3連単\n")+LUCK_PICKS.map(p=>`${p[0]}→${p[1]}→${p[2]}`).join("\n"), "引いた買い目をコピーしました");
 }
 
 /* ============================================================
@@ -1879,6 +2120,7 @@ function loadData(opts){
     RACE={race, horses:list};
     $("luckHeads").value=list.length;
     recompute();
+    renderHonki();
     $("reportBox").className="note ok";
     $("reportBox").innerHTML=`<b class="h">✓ ${opts.source?escapeHtml(opts.source)+"から":""}${list.length}頭を読み取りました</b>オッズ ${list.length-noOdds.length}頭・人気 ${list.filter(h=>h.pop).length}頭・近走 ${list.length-noRecent}頭 ／ 開催日 ${escapeHtml(dateStr)}`;
     $("reportBox").hidden=false;
@@ -2029,7 +2271,7 @@ function save(){
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       json:$("jsonInput").value, url:$("raceUrl").value, w:W, pts:TRIF_POINTS, stake:STAKE, date:$("raceDate").value,
       mode:MODE, skill:SKILL_MUL, stakeMode:STAKE_MODE, odds3:ODDS3,
-      weather:WEATHER, track:TRACK, luckHeads:$("luckHeads").value, luckCount:$("luckCount").value, at:Date.now()
+      weather:WEATHER, track:TRACK, luckHeads:$("luckHeads").value, luckCount:$("luckCount").value, luckMode:LUCK_MODE, at:Date.now()
     }));
   }catch(e){}
 }
@@ -2050,6 +2292,7 @@ function restore(){
   if(d.luckHeads) $("luckHeads").value=d.luckHeads;
   if(typeof d.url==="string") $("raceUrl").value=d.url;
   if(d.luckCount) $("luckCount").value=d.luckCount;
+  if(d.luckMode) setLuckMode(d.luckMode);
   if(d.date) $("raceDate").value=d.date;
   if(d.json && d.json.trim()){
     $("jsonInput").value=d.json;
@@ -2160,6 +2403,12 @@ $("wxBtn").onclick=fetchWeather;
 $("wxUndoBtn").onclick=undoWeather;
 $("luckBtn").onclick=rollLuck;
 $("luckCopyBtn").onclick=copyLuck;
+document.querySelectorAll("#luckSeg button").forEach(b=>b.onclick=()=>{ setLuckMode(b.dataset.luck); save(); });
+setLuckMode(LUCK_MODE);
+$("honkiBtn").onclick=honkiDraw;
+$("honkiCopyBtn").onclick=()=>{ const r=honkiCur(); if(r) copyText(honkiText(r), "30点をコピーしました"); };
+$("honkiFetchBtn").onclick=honkiFetch;
+$("honkiManualBtn").onclick=honkiManual;
 ["luckHeads","luckCount"].forEach(id=>$(id).addEventListener("change",save));
 let saveTimer=null;
 $("jsonInput").addEventListener("input",()=>{ clearTimeout(saveTimer); saveTimer=setTimeout(save,400); });
